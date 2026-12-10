@@ -741,3 +741,10 @@ body.menu-open { overflow: hidden; }
 	.quick__icon { width: 36px; height: 36px; }
 	.quick__icon .icon { width: 20px; height: 20px; }
 }
+
+/* Phone: long links and words must not widen the page */
+.article__grid > *, .with-nav > *, .cards > * { min-width: 0; }
+@media (max-width: 999px) { .article__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 599px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.prose, .post-card { overflow-wrap: break-word; }
+.prose a { overflow-wrap: anywhere; }
