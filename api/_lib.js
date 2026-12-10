@@ -1,7 +1,10 @@
 // Shared helpers for the admin API (files starting with _ are not routes).
 import crypto from 'node:crypto';
 
-const REPO = process.env.GITHUB_REPO || 'srdjancul/osvuk';
+// Repo the admin writes to: explicit env, else the repo this deployment was built from
+// (Vercel system env), so moving the repo to another account needs no config change.
+const E = process.env;
+const REPO = E.GITHUB_REPO || (E.VERCEL_GIT_REPO_OWNER && E.VERCEL_GIT_REPO_SLUG ? E.VERCEL_GIT_REPO_OWNER + '/' + E.VERCEL_GIT_REPO_SLUG : 'srdjancul/osvuk');
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
 const COOKIE = 'vk_admin';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
