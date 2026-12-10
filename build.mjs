@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = 'site', OUT = 'dist', POSTS = 'content/posts';
-const SITE_URL = 'https://os-vuk-karadzic-bac.vercel.app';
+const SITE_URL = 'https://www.osvukbac.rs';
 const PER_PAGE = 12;
 const CATEGORIES = { vesti: 'Вести', dogadjanja: 'Догађања' };
 const MONTHS = ['јануар', 'фебруар', 'март', 'април', 'мај', 'јун', 'јул', 'август', 'септембар', 'октобар', 'новембар', 'децембар'];

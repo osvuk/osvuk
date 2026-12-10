@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://os-vuk-karadzic-bac.vercel.app/sitemap.xml
+Sitemap: https://www.osvukbac.rs/sitemap.xml
