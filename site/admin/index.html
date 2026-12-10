@@ -18,6 +18,10 @@
 	</a>
 	<button class="a-link" id="logout" type="button" hidden>Одјава</button>
 </header>
+<nav class="a-tabs" id="tabs" aria-label="Шта уређујете" hidden>
+	<button type="button" id="tab-news" aria-current="page">Вести</button>
+	<button type="button" id="tab-pages">Странице</button>
+</nav>
 
 <main class="a-main">
 	<!-- Login -->
@@ -83,6 +87,56 @@
 			<p class="a-progress" role="status" hidden></p>
 		</form>
 	</section>
+
+	<!-- Pages -->
+	<section id="view-pages" hidden>
+		<h1>Странице</h1>
+		<p class="a-hint">Изаберите страницу. Свака страница је подељена на делове (по насловима), и сваки део се мења и чува засебно.</p>
+		<ul class="a-pages" id="page-list"></ul>
+	</section>
+
+	<section id="view-page" hidden>
+		<button class="a-link a-back" id="page-back" type="button">← Све странице</button>
+		<div class="a-head">
+			<h1 id="page-title">Страница</h1>
+			<a class="a-link" id="page-open" href="/" target="_blank" rel="noopener">Погледај на сајту ↗</a>
+		</div>
+		<p class="a-notice" id="page-notice" role="status" hidden></p>
+		<p class="a-progress" id="page-progress" role="status" hidden></p>
+		<p class="a-error" id="page-error" role="alert" hidden></p>
+		<ul class="a-list a-parts" id="part-list"></ul>
+		<button class="a-btn a-add" id="add-part" type="button" hidden>+ Нови део странице</button>
+	</section>
+
+	<section id="view-section" hidden>
+		<button class="a-link a-back" id="section-back" type="button">← Назад на страницу</button>
+		<h1 id="section-h1">Измена дела</h1>
+		<form id="section-form" class="a-card a-card--rte">
+			<label id="section-title-row">Наслов дела<input name="title" maxlength="150"></label>
+			<label id="plain-row" hidden>Текст<textarea name="plain" rows="4"></textarea></label>
+			<div class="a-tools" id="rte-tools" role="toolbar" aria-label="Обликовање текста">
+				<button type="button" class="a-tool" data-cmd="bold" aria-label="Подебљано"><b>B</b></button>
+				<button type="button" class="a-tool" data-cmd="italic" aria-label="Курзив"><i>I</i></button>
+				<button type="button" class="a-tool" data-cmd="h3">Поднаслов</button>
+				<button type="button" class="a-tool" data-cmd="ul">• Листа</button>
+				<button type="button" class="a-tool" data-cmd="ol">1. Листа</button>
+				<button type="button" class="a-tool" data-cmd="link">Линк</button>
+				<button type="button" class="a-tool" data-cmd="add-doc">+ Документ</button>
+				<button type="button" class="a-tool" data-cmd="add-img">+ Слика</button>
+				<button type="button" class="a-tool" data-cmd="details">+ Падајући део</button>
+			</div>
+			<div class="a-ctx" id="rte-ctx" hidden></div>
+			<div id="rte-wrap"></div>
+			<input type="file" id="rte-file" hidden>
+			<p class="a-hint">Додирните текст да га мењате. Додирните слику или документ да бисте их заменили, померили или обрисали.</p>
+			<div class="a-actions">
+				<button class="a-btn a-btn--primary" type="submit">Сачувај</button>
+				<button class="a-btn" id="section-cancel" type="button">Одустани</button>
+			</div>
+			<p class="a-error" role="alert" hidden></p>
+			<p class="a-progress" role="status" hidden></p>
+		</form>
+	</section>
 </main>
 
 <dialog id="confirm" class="a-dialog">
@@ -90,11 +144,12 @@
 		<p id="confirm-text"></p>
 		<div class="a-actions">
 			<button class="a-btn" value="no">Одустани</button>
-			<button class="a-btn a-btn--danger" value="yes">Да, обриши</button>
+			<button class="a-btn a-btn--danger" value="yes" id="confirm-yes">Да, обриши</button>
 		</div>
 	</form>
 </dialog>
 
 <script src="/admin/admin.js"></script>
+<script src="/admin/pages.js"></script>
 </body>
 </html>

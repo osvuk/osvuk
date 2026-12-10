@@ -8,7 +8,7 @@ http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     const file = path.resolve('api', url.pathname.slice(5).replace(/\/$/, '') + '.js');
     if (!fs.existsSync(file) || path.basename(file).startsWith('_')) { res.statusCode = 404; return res.end('{}'); }
-    let raw = ''; for await (const c of req) raw += c;
+    const chunks = []; for await (const c of req) chunks.push(c); const raw = Buffer.concat(chunks).toString('utf8');
     req.query = Object.fromEntries(url.searchParams);
     try { req.body = raw && String(req.headers['content-type']).includes('json') ? JSON.parse(raw) : raw; } catch { req.body = {}; }
     const mod = await import(pathToFileURL(file).href + '?t=' + Date.now());

@@ -1,0 +1,100 @@
+import { route, send, commit, readFileMeta, blobSha, fail, UPLOAD_RE } from './_lib.js';
+import { sanitize, splitPage, elementAt, escText } from './_html.js';
+
+// Pages the school can edit. Home has fixed regions (data-edit="…"); the others have a lead and sections.
+const PAGES = {
+  pocetna: { file: 'site/index.html', title: 'Почетна' },
+  nastava: { file: 'site/nastava/index.html', title: 'Настава' },
+  roditelji: { file: 'site/roditelji/index.html', title: 'Родитељи' },
+  kontakt: { file: 'site/kontakt/index.html', title: 'Контакт' },
+  'o-skoli': { file: 'site/o-skoli/index.html', title: 'О школи' },
+  dokumenta: { file: 'site/dokumenta/index.html', title: 'Документа' },
+  'skolski-zivot': { file: 'site/skolski-zivot/index.html', title: 'Школски живот' },
+};
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
+const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// GET  /api/page?slug=nastava  -> { slug, sha, html }  (fresh from the repository)
+// POST /api/page { slug, sha, lead?, sections?: [{ id, title, html? , intro? }], regions?: { id: html }, files: [{ path, sha }] }
+export default route(['GET', 'POST'], async (req, res, user) => {
+  const slug = String((req.method === 'GET' ? req.query.slug : (req.body || {}).slug) || '');
+  const page = PAGES[slug];
+  if (!page) throw fail(400, 'Непозната страница.');
+  const cur = await readFileMeta(page.file);
+  if (!cur) throw fail(404, 'Страница није пронађена.');
+  if (req.method === 'GET') return send(res, 200, { slug, sha: cur.sha, html: cur.text });
+
+  const b = req.body || {};
+  if (b.sha !== cur.sha) throw fail(409, 'Неко је у међувремену мењао ову страницу. Учитајте је поново (дугме Назад), па поновите измену.');
+  const nl = cur.text.includes('\r\n') ? '\r\n' : '\n';
+  const fixNl = s => s.replace(/\r?\n/g, nl);
+  let html = cur.text;
+  const changed = [];
+
+  // home page regions
+  if (b.regions && typeof b.regions === 'object') {
+    for (const [id, value] of Object.entries(b.regions)) {
+      if (!ID_RE.test(id)) throw fail(400, 'Непознат део странице.');
+      const at = html.indexOf(`data-edit="${id}"`);
+      if (at === -1) throw fail(400, 'Непознат део странице.');
+      const el = elementAt(html, html.lastIndexOf('<', at));
+      html = html.slice(0, el.innerStart) + fixNl(sanitize(value)) + html.slice(el.innerEnd);
+      changed.push(id);
+    }
+  }
+
+  // lead under the page title
+  if (typeof b.lead === 'string') {
+    const lead = escText(str(b.lead, 400));
+    if (!/<p class="page-head__lead">[\s\S]*?<\/p>/.test(html)) throw fail(400, 'Ова страница нема уводни текст.');
+    html = html.replace(/(<p class="page-head__lead">)[\s\S]*?(<\/p>)/, (m, a, z) => a + lead + z);
+    changed.push('увод');
+  }
+
+  // sections
+  if (Array.isArray(b.sections)) {
+    const parts = splitPage(html);
+    if (!parts) throw fail(400, 'Ова страница нема делове за измену.');
+    const old = Object.fromEntries(parts.sections.map(s => [s.id, s]));
+    const seen = new Set();
+    let intro = parts.intro;
+    const out = [];
+    for (const s of b.sections.slice(0, 80)) {
+      if (s.intro) { if (typeof s.html === 'string') { intro = nl + nl + fixNl(sanitize(s.html, { h2: 'h3' })) + nl + nl; changed.push('увод'); } continue; }
+      const id = String(s.id || '');
+      if (!ID_RE.test(id) || seen.has(id)) throw fail(400, 'Наслов дела није исправан.');
+      seen.add(id);
+      const title = str(s.title, 150);
+      if (!title) throw fail(400, 'Сваки део мора да има наслов.');
+      const o = old[id];
+      if (!o && typeof s.html !== 'string') throw fail(400, 'Део странице није пронађен. Учитајте страницу поново.');
+      const head = o && o.title === title ? o.head : `<h2 class="wp-block-heading" id="${id}">${escText(title)}</h2>`;
+      const body = typeof s.html === 'string' ? nl + nl + nl + nl + fixNl(sanitize(s.html, { h2: 'h3' })) + nl + nl + nl + nl : o.body;
+      if (!o || o.title !== title || typeof s.html === 'string') changed.push(title);
+      out.push({ id, title, head, body });
+    }
+    for (const id of Object.keys(old)) if (!seen.has(id)) changed.push('обрисан „' + old[id].title + '“');
+    const newInner = intro + out.map(s => s.head + s.body).join('');
+    html = html.slice(0, parts.el.innerStart) + newInner + html.slice(parts.el.innerEnd);
+    // "On this page" list follows the sections
+    const navAt = html.indexOf('<nav class="section-nav"');
+    if (navAt !== -1) {
+      const ulAt = html.indexOf('<ul>', navAt);
+      const ul = elementAt(html, ulAt);
+      const indent = (html.slice(ul.innerStart, ul.innerEnd).match(/\n([\t ]*)<li>/) || [, '\t\t\t\t\t\t\t\t'])[1];
+      const ulEnd = (html.slice(ul.innerStart, ul.innerEnd).match(/\n([\t ]*)$/) || [, ''])[1];
+      html = html.slice(0, ul.innerStart) + out.map(s => nl + indent + `<li><a href="#${s.id}">${escText(s.title)}</a></li>`).join('') + nl + ulEnd + html.slice(ul.innerEnd);
+    }
+  }
+
+  const files = Array.isArray(b.files) ? b.files : [];
+  for (const f of files) if (!UPLOAD_RE.test(f.path) || !/^[0-9a-f]{40}$/.test(f.sha)) throw fail(400, 'Фајл није исправан.');
+  if (html === cur.text && !files.length) return send(res, 200, { ok: true, sha: cur.sha, html, unchanged: true });
+
+  const what = [...new Set(changed)].slice(0, 4).join(', ');
+  await commit(`Админ (${user}): страница ${page.title}${what ? ' — ' + what : ''}`, [
+    { path: page.file, content: html },
+    ...files.map(f => ({ path: f.path, sha: f.sha })),
+  ]);
+  send(res, 200, { ok: true, sha: blobSha(html), html });
+});

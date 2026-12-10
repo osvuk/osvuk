@@ -209,6 +209,28 @@ posts.forEach((p, i) => {
     list.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>\n`).join('') + '</urlset>\n');
 }
 
+// ---------- footer: the admin edits it on the home page, every page gets the same ----------
+{
+  const home = read(path.join(OUT, 'index.html'));
+  const contact = (home.match(/<ul class="footer-contact"[^>]*>([\s\S]*?)<\/ul>/) || [])[1];
+  const address = (home.match(/<p data-edit="footer-address">([\s\S]*?)<\/p>/) || [])[1];
+  let n = 0;
+  const walk = d => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!['wp-content', 'wp-includes', 'uploads', 'admin'].includes(e.name)) walk(p); continue; }
+      if (!e.name.endsWith('.html') || p === path.join(OUT, 'index.html')) continue;
+      const before = read(p);
+      let html = before;
+      if (contact !== undefined) html = html.replace(/(<ul class="footer-contact"[^>]*>)[\s\S]*?(<\/ul>)/, (m, a, z) => a + contact + z);
+      if (address !== undefined) html = html.replace(/(<div class="footer-brand">[\s\S]*?<\/strong>\s*<p)[^>]*>[\s\S]*?(<\/p>)/, (m, a, z) => a + '>' + address + z);
+      if (html !== before) { fs.writeFileSync(p, html); n++; }
+    }
+  };
+  walk(OUT);
+  if (n) console.log(`Footer updated on ${n} pages`);
+}
+
 // ---------- list for the admin ----------
 write(path.join(OUT, 'admin', 'posts.json'), JSON.stringify(posts.map(p => ({
   slug: p.slug, title: p.title, date: p.date, category: p.category, legacy: !!p.legacy, image: p.thumb || p.image || null,

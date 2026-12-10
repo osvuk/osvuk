@@ -2,13 +2,17 @@
 	'use strict';
 
 	var $ = function (s, el) { return (el || document).querySelector(s); };
-	var views = { login: $('#view-login'), list: $('#view-list'), edit: $('#view-edit') };
+	var views = { login: $('#view-login'), list: $('#view-list'), edit: $('#view-edit'), pages: $('#view-pages'), page: $('#view-page'), section: $('#view-section') };
 	var state = { posts: [], editing: null, images: [], docs: [], removed: [], busy: false, deleted: {} };
 	var FULL = 1600, CARD = 720, QUALITY = 0.82, MAX_DOC = 3 * 1024 * 1024;
 
 	function show(name) {
 		Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
 		$('#logout').hidden = name === 'login';
+		$('#tabs').hidden = name === 'login';
+		var onPages = name === 'pages' || name === 'page' || name === 'section';
+		$('#tab-news').setAttribute('aria-current', onPages ? 'false' : 'page');
+		$('#tab-pages').setAttribute('aria-current', onPages ? 'page' : 'false');
 		window.scrollTo(0, 0);
 	}
 	function api(path, body) {
@@ -266,25 +270,38 @@
 	}
 
 	// ---------- delete ----------
-	function confirmDelete(slug, title) {
+	function confirmAsk(text, yes, cb) {
 		var dlg = $('#confirm');
-		$('#confirm-text').textContent = 'Да ли сигурно желите да обришете вест „' + title + '“? Ово не може да се врати из администрације.';
+		$('#confirm-text').textContent = text;
+		$('#confirm-yes').textContent = yes || 'Да, обриши';
 		dlg.returnValue = '';
-		dlg.onclose = function () {
-			if (dlg.returnValue !== 'yes') return;
+		dlg.onclose = function () { if (dlg.returnValue === 'yes') cb(); };
+		dlg.showModal();
+	}
+	function confirmDelete(slug, title) {
+		confirmAsk('Да ли сигурно желите да обришете вест „' + title + '“? Ово не може да се врати из администрације.', 'Да, обриши', function () {
 			msg($('#list-notice'), 'Бришем…');
 			api('delete', { slug: slug }).then(function () {
 				state.deleted[slug] = 1;
 				loadList('Вест је обрисана. Нестаће са сајта за око минут.');
 			}).catch(function (x) { msg($('#list-notice'), x.message); show('list'); });
-		};
-		dlg.showModal();
+		});
 	}
 	$('#delete').addEventListener('click', function () {
 		if (state.editing) confirmDelete(state.editing.slug, state.editing.title);
 	});
 
-	window.addEventListener('beforeunload', function (e) { if (dirty() || state.busy) { e.preventDefault(); e.returnValue = ''; } });
+	var dirtyChecks = [];
+	window.addEventListener('beforeunload', function (e) {
+		if (dirty() || state.busy || dirtyChecks.some(function (f) { return f(); })) { e.preventDefault(); e.returnValue = ''; }
+	});
+
+	// ---------- tabs: news / pages ----------
+	$('#tab-news').addEventListener('click', function () { if (!views.edit.hidden && dirty() && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return; if (!views.section.hidden && dirtyChecks.some(function (f) { return f(); }) && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return; loadList(); });
+	$('#tab-pages').addEventListener('click', function () { if (!views.edit.hidden && dirty() && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return; if (!views.section.hidden && dirtyChecks.some(function (f) { return f(); }) && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return; show('pages'); });
+
+	// shared with pages.js
+	window.VKA = { api: api, show: show, msg: msg, esc: esc, slugify: slugify, loadImage: loadImage, resized: resized, toBase64: toBase64, confirmAsk: confirmAsk, dirtyChecks: dirtyChecks };
 
 	// ---------- start ----------
 	api('me').then(function (r) { if (r.user) loadList(); else show('login'); }).catch(function () { show('login'); });

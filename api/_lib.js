@@ -98,6 +98,18 @@ export async function readFile(path) {
   const f = await gh(`/contents/${encodeURI(path)}?ref=${BRANCH}`, { allow404: true });
   return f ? Buffer.from(f.content, 'base64').toString('utf8') : null;
 }
+export async function readFileMeta(path) {
+  const f = await gh(`/contents/${encodeURI(path)}?ref=${BRANCH}`, { allow404: true });
+  if (!f) return null;
+  // the contents API leaves out the content of files over 1 MB: fetch the blob instead
+  const b64 = f.content || (await gh(`/git/blobs/${f.sha}`)).content;
+  return { text: Buffer.from(b64, 'base64').toString('utf8'), sha: f.sha };
+}
+// git blob id of a text, to tell the browser which version it now has
+export function blobSha(text) {
+  const buf = Buffer.from(text, 'utf8');
+  return crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${buf.length}\0`), buf])).digest('hex');
+}
 export async function listDir(path) {
   const d = await gh(`/contents/${encodeURI(path)}?ref=${BRANCH}`, { allow404: true });
   return Array.isArray(d) ? d.map(x => x.path) : [];
