@@ -1,0 +1,23 @@
+{
+  "slug": "proba-administracije",
+  "title": "Проба администрације",
+  "date": "2026-12-10T17:17:00+00:00",
+  "categorySlug": "vesti",
+  "category": "Вести",
+  "body": "Ово је пробна вест.\n\nБиће обрисана за неколико минута.",
+  "images": [
+    {
+      "src": "/uploads/2026/12/proba-administracije-mxhtlo05-1.jpg",
+      "card": "/uploads/2026/12/proba-administracije-mxhtlo05-1-720.jpg",
+      "width": 960,
+      "height": 720
+    }
+  ],
+  "documents": [
+    {
+      "src": "/uploads/2026/12/1-1-mxhtlo05.pdf",
+      "title": "1 1"
+    }
+  ],
+  "author": "skola"
+}
