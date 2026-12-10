@@ -209,4 +209,9 @@ posts.forEach((p, i) => {
     list.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>\n`).join('') + '</urlset>\n');
 }
 
+// ---------- list for the admin ----------
+write(path.join(OUT, 'admin', 'posts.json'), JSON.stringify(posts.map(p => ({
+  slug: p.slug, title: p.title, date: p.date, category: p.category, legacy: !!p.legacy, image: p.thumb || p.image || null,
+}))));
+
 console.log(`Built ${posts.length} posts (${posts.filter(p => !p.legacy).length} from admin) into ${OUT}/`);

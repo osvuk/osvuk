@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="sr-RS">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="theme-color" content="#faf7f2">
+	<title>Администрација – ОШ „Вук Караџић“</title>
+	<link rel="icon" href="/wp-content/themes/os-vuk-karadzic/assets/img/logo.png">
+	<link rel="stylesheet" href="/wp-content/themes/os-vuk-karadzic/style.css">
+	<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="admin">
+<header class="a-top">
+	<a class="a-brand" href="/" target="_blank" rel="noopener">
+		<img src="/wp-content/themes/os-vuk-karadzic/assets/img/logo.png" alt="" width="36" height="36">
+		<span>Администрација сајта</span>
+	</a>
+	<button class="a-link" id="logout" type="button" hidden>Одјава</button>
+</header>
+
+<main class="a-main">
+	<!-- Login -->
+	<section id="view-login" hidden>
+		<h1>Пријава</h1>
+		<form id="login-form" class="a-card">
+			<label>Корисничко име<input name="user" autocomplete="username" autocapitalize="none" required></label>
+			<label>Лозинка<input name="password" type="password" autocomplete="current-password" required></label>
+			<button class="a-btn a-btn--primary" type="submit">Пријави се</button>
+			<p class="a-error" role="alert" hidden></p>
+		</form>
+	</section>
+
+	<!-- List -->
+	<section id="view-list" hidden>
+		<div class="a-head">
+			<h1>Вести</h1>
+			<button class="a-btn a-btn--primary" id="new-post" type="button">+ Нова вест</button>
+		</div>
+		<p class="a-notice" id="list-notice" role="status" hidden></p>
+		<input class="a-search" id="search" type="search" placeholder="Претрага вести…" aria-label="Претрага вести">
+		<ul class="a-list" id="post-list"></ul>
+	</section>
+
+	<!-- Editor -->
+	<section id="view-edit" hidden>
+		<button class="a-link a-back" id="back" type="button">← Назад на листу</button>
+		<h1 id="edit-title">Нова вест</h1>
+		<form id="edit-form" class="a-card">
+			<label>Наслов<input name="title" maxlength="200" required></label>
+			<div class="a-row">
+				<label>Категорија
+					<select name="categorySlug">
+						<option value="vesti">Вести</option>
+						<option value="dogadjanja">Догађања</option>
+					</select>
+				</label>
+				<label>Датум<input name="date" type="date" required></label>
+			</div>
+			<label>Текст
+				<textarea name="body" rows="10" placeholder="Напишите текст вести. Празан ред између реченица прави нови пасус. Линкови (https://…) постају кликабилни."></textarea>
+			</label>
+
+			<fieldset>
+				<legend>Слике</legend>
+				<p class="a-hint">Прва слика се приказује на листи вести. Слике се аутоматски смањују пре слања.</p>
+				<ul class="a-images" id="images"></ul>
+				<label class="a-btn a-file">+ Додај слике<input id="add-images" type="file" accept="image/*" multiple hidden></label>
+			</fieldset>
+
+			<fieldset>
+				<legend>Документи (PDF, Word)</legend>
+				<ul class="a-docs" id="docs"></ul>
+				<label class="a-btn a-file">+ Додај документ<input id="add-docs" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple hidden></label>
+				<p class="a-hint">Највише 3 MB по документу.</p>
+			</fieldset>
+
+			<div class="a-actions">
+				<button class="a-btn a-btn--primary" id="save" type="submit">Објави</button>
+				<button class="a-btn a-btn--danger" id="delete" type="button" hidden>Обриши вест</button>
+			</div>
+			<p class="a-error" role="alert" hidden></p>
+			<p class="a-progress" role="status" hidden></p>
+		</form>
+	</section>
+</main>
+
+<dialog id="confirm" class="a-dialog">
+	<form method="dialog">
+		<p id="confirm-text"></p>
+		<div class="a-actions">
+			<button class="a-btn" value="no">Одустани</button>
+			<button class="a-btn a-btn--danger" value="yes">Да, обриши</button>
+		</div>
+	</form>
+</dialog>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>
