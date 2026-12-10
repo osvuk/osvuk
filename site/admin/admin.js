@@ -12,7 +12,9 @@
 		window.scrollTo(0, 0);
 	}
 	function api(path, body) {
-		return fetch('/api/' + path, body === undefined ? { credentials: 'same-origin' } : {
+		// trailing slash: vercel.json has trailingSlash, so /api/x would 308 first
+		var url = '/api/' + path.replace(/^([^?]+)/, '$1/');
+		return fetch(url, body === undefined ? { credentials: 'same-origin' } : {
 			method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
 		}).then(function (r) {
 			return r.json().catch(function () { return {}; }).then(function (data) {
