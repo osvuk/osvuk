@@ -1,0 +1,19 @@
+{
+  "slug": "raspust",
+  "title": "Распуст!",
+  "date": "2020-12-25T21:38:00+01:00",
+  "category": "Вести",
+  "excerpt": "",
+  "image": "/wp-content/uploads/2026/11/novogodnjaja-elka-1024x640-1-720x450.jpg",
+  "imageSize": [
+    720,
+    450
+  ],
+  "legacy": true,
+  "categorySlug": "vesti",
+  "thumb": "/wp-content/uploads/2026/11/novogodnjaja-elka-1024x640-1-720x450.jpg",
+  "thumbSize": [
+    720,
+    450
+  ]
+}

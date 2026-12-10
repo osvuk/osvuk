@@ -743,8 +743,9 @@ body.menu-open { overflow: hidden; }
 }
 
 /* Phone: long links and words must not widen the page */
-.article__grid > *, .with-nav > *, .cards > * { min-width: 0; }
+.article__grid > *, .with-nav > *, .cards > *, .news-home > * { min-width: 0; }
+.news-feature__img img, .post-card__img img { max-width: 100%; }
 @media (max-width: 999px) { .article__grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 599px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-.prose, .post-card { overflow-wrap: break-word; }
+.prose, .post-card, .news-feature, .news-list { overflow-wrap: anywhere; }
 .prose a { overflow-wrap: anywhere; }

@@ -1,0 +1,212 @@
+// Builds the site into dist/: copies site/, renders posts added through the
+// admin, and regenerates every list of posts (news pages, categories, home,
+// "latest news" boxes, older/newer links, sitemap).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SRC = 'site', OUT = 'dist', POSTS = 'content/posts';
+const SITE_URL = 'https://os-vuk-karadzic-bac.vercel.app';
+const PER_PAGE = 12;
+const CATEGORIES = { vesti: 'Вести', dogadjanja: 'Догађања' };
+const MONTHS = ['јануар', 'фебруар', 'март', 'април', 'мај', 'јун', 'јул', 'август', 'септембар', 'октобар', 'новембар', 'децембар'];
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const read = f => fs.readFileSync(f, 'utf8');
+const write = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+const dateLabel = iso => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d}. ${MONTHS[m - 1]} ${y}.`; };
+const meta = p => `<div class="meta"><time datetime="${esc(p.date)}">${dateLabel(p.date)}</time><span class="meta__cat">${esc(p.category)}</span></div>`;
+const ICON_DOC = '<span class="placeholder-img"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/></svg></span>';
+const ARROW_R = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ARROW_L = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const img = (src, w, h, cls = '') => `<img width="${w}" height="${h}" src="${esc(src)}" class="${cls}" alt="" loading="lazy" decoding="async" />`;
+
+// ---------- load posts ----------
+const posts = fs.readdirSync(POSTS).filter(f => f.endsWith('.json'))
+  .map(f => JSON.parse(read(path.join(POSTS, f))))
+  .filter(p => !p.draft)
+  .sort((a, b) => new Date(b.date) - new Date(a.date));
+for (const p of posts) {
+  p.categorySlug ||= 'vesti';
+  p.category ||= CATEGORIES[p.categorySlug];
+  if (!p.legacy) {
+    const first = (p.images || [])[0];
+    p.image ||= first ? first.card || first.src : null;
+    p.thumb ||= p.image;
+    p.excerpt ||= excerptOf(p.body || '');
+  }
+}
+function excerptOf(text) {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length <= 200 ? t : t.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+}
+
+// ---------- copy static site ----------
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(SRC, OUT, { recursive: true });
+// drop generated listing pages; they are rebuilt below
+for (const d of ['vesti/page', 'category/vesti/page', 'category/dogadjanja/page']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+
+// ---------- shared fragments ----------
+const card = p => `
+					<li class="post-card">
+						<a href="/${p.slug}/">
+							<div class="post-card__img">${p.image ? img(p.image, ...(p.imageSize || [720, 450]), 'attachment-vk-card size-vk-card wp-post-image') : ICON_DOC}</div>
+							${meta(p)}							<h2>${esc(p.title)}</h2>
+							<p>${esc(p.excerpt)}</p>
+						</a>
+					</li>`;
+const listItem = (p, h = 'h3') => `
+								<li>
+									<a href="/${p.slug}/">
+										<span class="news-list__img">${p.thumb ? img(p.thumb, ...(p.thumbSize || [240, 180]), 'attachment-vk-thumb size-vk-thumb wp-post-image') : ICON_DOC}</span>
+										<span>
+											${meta(p)}											<${h}>${esc(p.title)}</${h}>
+										</span>
+									</a>
+								</li>`;
+
+function pagination(base, page, total) {
+  if (total < 2) return '';
+  const url = n => n === 1 ? base : `${base}page/${n}/`;
+  const shown = [...new Set([1, page - 1, page, page + 1, total])].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+  let out = [], last = 0;
+  if (page > 1) out.push(`<a class="prev page-numbers" href="${url(page - 1)}"><span class="sr-only">Претходна страна</span>${ARROW_L}</a>`);
+  for (const n of shown) {
+    if (n - last > 1) out.push('<span class="page-numbers dots">&hellip;</span>');
+    out.push(n === page ? `<span aria-current="page" class="page-numbers current">${n}</span>` : `<a class="page-numbers" href="${url(n)}">${n}</a>`);
+    last = n;
+  }
+  if (page < total) out.push(`<a class="next page-numbers" href="${url(page + 1)}"><span class="sr-only">Следећа страна</span>${ARROW_R}</a>`);
+  return `<nav class="navigation pagination" aria-label="Странице">
+		<h2 class="screen-reader-text">Странице</h2>
+		<div class="nav-links">${out.join('\n')}</div>
+	</nav>`;
+}
+
+// ---------- listing pages ----------
+function buildListing(base, list, templateFile) {
+  const tpl = read(path.join(SRC, templateFile));
+  const total = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  for (let page = 1; page <= total; page++) {
+    const items = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    let html = tpl.replace(/<ul class="cards">[\s\S]*?<\/ul>/, `<ul class="cards">${items.map(card).join('')}\n					</ul>`);
+    html = html.replace(/<nav class="navigation pagination"[\s\S]*?<\/nav>/, pagination(base, page, total));
+    if (page > 1) {
+      const pageUrl = `${base}page/${page}/`;
+      html = html.replace(' current-menu-item menu-item-833"><a href="/vesti/" aria-current="page">', ' menu-item-833"><a href="/vesti/">')
+        .replace(/<body class="([a-z]+) /, `<body class="$1 paged `).replace(/ wp-theme-os-vuk-karadzic"/, ` paged-${page} wp-theme-os-vuk-karadzic"`)
+        .replace(/<title>([\s\S]*?) &#8211; /, `<title>$1 &#8211; Страна ${page} &#8211; `)
+        .replace(/(<meta property="og:title" content="[^"–]*?) – /, `$1 – Страна ${page} – `)
+        .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${SITE_URL}${pageUrl}"`)
+        .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${SITE_URL}${pageUrl}"`)
+        .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE_URL}${(items.find(p => p.image) || {}).image || '/wp-content/themes/os-vuk-karadzic/assets/img/logo.png'}"`);
+      write(path.join(OUT, pageUrl, 'index.html'), html);
+    } else {
+      write(path.join(OUT, base, 'index.html'), html);
+    }
+  }
+}
+buildListing('/vesti/', posts, 'vesti/index.html');
+for (const slug of Object.keys(CATEGORIES)) buildListing(`/category/${slug}/`, posts.filter(p => p.categorySlug === slug), `category/${slug}/index.html`);
+
+// ---------- home page: latest news ----------
+{
+  const [f, ...rest] = posts;
+  const feature = f.image
+    ? `<a class="news-feature" href="/${f.slug}/">
+					<div class="news-feature__img">${img(f.image, ...(f.imageSize || [720, 450]), 'attachment-vk-card size-vk-card wp-post-image')}</div>
+					${meta(f)}					<h3>${esc(f.title)}</h3>
+					<p>${esc(f.excerpt)}</p>
+				</a>`
+    : `<a class="news-feature news-feature--text" href="/${f.slug}/">
+					${meta(f)}					<h3>${esc(f.title)}</h3>
+					<p>${esc(f.excerpt)}</p>
+					<span class="link-arrow">Прочитај вест ${ARROW_R}</span>				</a>`;
+  const homeFile = path.join(OUT, 'index.html');
+  const html = read(homeFile).replace(/<div class="news-home">[\s\S]*?<ul class="news-list">[\s\S]*?<\/ul>/,
+    `<div class="news-home">\n\t\t\t\t${feature}\n\t\t\t\t<ul class="news-list">${rest.slice(0, 4).map(p => listItem(p)).join('')}\n\t\t\t\t</ul>`);
+  write(homeFile, html);
+}
+
+// ---------- post pages ----------
+const postTpl = read('templates/post.html');
+const aside = self => `<aside class="article__aside" aria-labelledby="more-news">
+											<h2 class="aside-title" id="more-news">Најновије вести</h2>
+						<ul class="news-list news-list--compact">${posts.filter(p => p.slug !== self).slice(0, 4).map(p => listItem(p)).join('')}
+													</ul>
+											<div class="aside-cats">
+						<a class="chip" href="/vesti/">Све вести</a>
+${Object.entries(CATEGORIES).map(([s, n]) => `													<a class="chip" href="/category/${s}/">${n}</a>`).join('\n')}
+											</div>
+				</aside>`;
+const postNav = i => {
+  const older = posts[i + 1], newer = posts[i - 1];
+  return `<nav class="post-nav" aria-label="Друге вести">
+${older ? `															<a class="prev" href="/${older.slug}/"><span>← Старија вест</span><strong>${esc(older.title)}</strong></a>` : ''}
+${newer ? `															<a class="next" href="/${newer.slug}/"><span>Новија вест →</span><strong>${esc(newer.title)}</strong></a>` : ''}
+													</nav>`;
+};
+function linkify(s) {
+  return s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1">$1</a>');
+}
+function renderBody(p) {
+  const paras = (p.body || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
+    .map(t => `<p class="wp-block-paragraph">${linkify(esc(t)).replace(/\n/g, '<br>')}</p>`);
+  const imgs = p.images || [];
+  let gallery = '';
+  if (imgs.length === 1) {
+    const im = imgs[0];
+    gallery = `<figure class="wp-block-image size-large"><a href="${esc(im.src)}"><img src="${esc(im.src)}" width="${im.width || ''}" height="${im.height || ''}" alt="${esc(im.alt || '')}" decoding="async" /></a></figure>`;
+  } else if (imgs.length > 1) {
+    gallery = `<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-is-layout-flex is-layout-flex">\n` +
+      imgs.map((im, k) => `<figure class="wp-block-image size-large"><a href="${esc(im.src)}"><img src="${esc(im.card || im.src)}" width="${im.width || ''}" height="${im.height || ''}" alt="${esc(im.alt || '')}"${k > 1 ? ' loading="lazy"' : ''} decoding="async" /></a></figure>`).join('\n') +
+      `\n</figure>`;
+  }
+  const docs = (p.documents || []).map(d => `<div class="wp-block-file"><a href="${esc(d.src)}">${esc(d.title || path.basename(d.src))}</a></div>`).join('\n');
+  return [...paras, gallery, docs].filter(Boolean).join('\n\n');
+}
+posts.forEach((p, i) => {
+  const file = path.join(OUT, p.slug, 'index.html');
+  let html;
+  if (p.legacy) {
+    if (!fs.existsSync(file)) return;
+    html = read(file);
+  } else {
+    const desc = esc(p.excerpt).slice(0, 300);
+    const ogImg = SITE_URL + (p.image || '/wp-content/themes/os-vuk-karadzic/assets/img/logo.png');
+    html = postTpl
+      .replaceAll('{{TITLE}}', esc(p.title))
+      .replaceAll('{{DESCRIPTION}}', desc)
+      .replaceAll('{{URL}}', `${SITE_URL}/${p.slug}/`)
+      .replaceAll('{{OG_IMAGE}}', esc(ogImg))
+      .replaceAll('{{CATEGORY_SLUG}}', p.categorySlug)
+      .replaceAll('{{CATEGORY}}', esc(p.category))
+      .replaceAll('{{DATE}}', esc(p.date))
+      .replaceAll('{{DATE_LABEL}}', dateLabel(p.date))
+      .replace('{{BODY}}', () => renderBody(p));
+  }
+  html = html.replace(/<aside class="article__aside"[\s\S]*?<\/aside>/, () => aside(p.slug))
+    .replace(/<nav class="post-nav"[\s\S]*?<\/nav>/, () => postNav(i));
+  write(file, html);
+});
+
+// ---------- sitemap ----------
+{
+  const urls = new Set();
+  const walk = d => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!['wp-content', 'wp-includes', 'uploads', 'admin'].includes(e.name)) walk(p); }
+      else if (e.name === 'index.html') {
+        const u = '/' + path.relative(OUT, d).split(path.sep).join('/');
+        if (!/\/page\/\d+$/.test(u)) urls.add(u === '/' ? '/' : u + '/');
+      }
+    }
+  };
+  walk(OUT);
+  const list = [...urls].sort((a, b) => (a !== '/') - (b !== '/') || a.split('/').length - b.split('/').length || a.localeCompare(b));
+  write(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    list.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>\n`).join('') + '</urlset>\n');
+}
+
+console.log(`Built ${posts.length} posts (${posts.filter(p => !p.legacy).length} from admin) into ${OUT}/`);
