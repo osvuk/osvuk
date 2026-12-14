@@ -275,6 +275,59 @@ posts.forEach((p, i) => {
   if (n) console.log(`Footer updated on ${n} pages`);
 }
 
+// ---------- links to a part of a page heal themselves ----------
+// Home tiles, the footer and other pages link to parts of pages (/nastava/#rasporedi-1-4). The school edits and deletes
+// those parts in the admin, and a part added again gets a new id from its title. So every build checks each such link:
+// if the id is gone, it points to the part whose title matches the link text (e.g. "Школска ужина"), otherwise to the
+// top of the page. Nobody has to fix links by hand.
+{
+  const pageIds = new Map();
+  const headsOf = u => {
+    if (pageIds.has(u)) return pageIds.get(u);
+    const f = path.join(OUT, u, 'index.html');
+    let r = null;
+    if (fs.existsSync(f)) {
+      const h = read(f);
+      r = { ids: new Set([...h.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])),
+        heads: [...h.matchAll(/<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(m => ({ id: m[1], text: m[2].replace(/<[^>]*>/g, '') })) };
+    }
+    pageIds.set(u, r);
+    return r;
+  };
+  const GENERIC = ['распо', 'школс', 'школа', 'прво', 'први'];
+  const stems = t => t.toLowerCase().replace(/&[a-z]+;|&#\d+;/g, ' ').split(/[^\p{L}\p{N}]+/u)
+    .filter(w => w.length > 2).map(w => w.slice(0, 5));
+  let healed = 0;
+  const walk = d => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!['wp-content', 'wp-includes', 'uploads', 'admin'].includes(e.name)) walk(p); continue; }
+      if (!e.name.endsWith('.html')) continue;
+      const before = read(p);
+      const html = before.replace(/(<a\b[^>]*\bhref=")(\/[^"#]*)#([^"]+)("[^>]*>)([\s\S]*?)(<\/a>)/g, (m, a, u, hash, b, inner, z) => {
+        const pg = headsOf(u);
+        if (!pg || pg.ids.has(hash)) return m;
+        // the tile's title, not its description; the first word counts double ("Ужина и боравак" → ужина first)
+        const label = (inner.match(/class="quick__label"[^>]*>([\s\S]*?)<\//) || [, inner])[1];
+        const want = stems(label.replace(/<[^>]*>/g, ' ')).filter(w => !GENERIC.includes(w));
+        const weight = i => (i === 0 ? 2 : 1), total = want.reduce((t, w, i) => t + weight(i), 0);
+        let best = null, bestScore = 0, tie = false;
+        for (const hd of pg.heads) {
+          const have = new Set(stems(hd.text));
+          const hit = want.reduce((t, w, i) => t + (have.has(w) ? weight(i) : 0), 0);
+          const score = total ? hit / total : 0;
+          if (hit && score > bestScore) { best = hd; bestScore = score; tie = false; } else if (hit && score === bestScore) tie = true;
+        }
+        healed++;
+        return a + u + (best && bestScore >= 0.5 && !tie ? '#' + best.id : '') + b + inner + z;
+      });
+      if (html !== before) fs.writeFileSync(p, html);
+    }
+  };
+  walk(OUT);
+  if (healed) console.log(`Healed ${healed} links to parts of pages that no longer exist`);
+}
+
 // ---------- light/dark switch: the visitor can override the system theme (choice kept in localStorage) ----------
 {
   const { default: themeCss } = await import('./tools/theme-css.mjs');
