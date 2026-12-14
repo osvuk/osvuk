@@ -140,6 +140,7 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 .a-btn--primary:focus-visible { outline: 3px solid var(--c-focus, #b3261e); outline-offset: 2px; }
 /* primary admin buttons follow the site's new button colour (deep fez red, flat, white label); actions such as
    Save or New keep their own label/icon, no travelling arrow (it means "go somewhere" on the public site) */
-.a-btn--primary, .a-btn--primary:hover, .a-btn--primary:focus-visible { background: var(--btn-base, #7a1712); border-color: var(--btn-base, #7a1712); color: #fff; box-shadow: none; }
-.a-btn--primary:hover { background: #8e1d17; border-color: #8e1d17; }
+.a-btn--primary, .a-btn--primary:hover, .a-btn--primary:focus-visible { background: var(--btn-base, #590d22); border-color: var(--btn-base, #590d22); color: #fff; box-shadow: none; }
+.a-btn--primary:hover { background: #6e1430; border-color: #6e1430; }
+@media (prefers-color-scheme: dark) { .a-btn--primary, .a-btn--primary:focus-visible { border-color: rgb(255 179 193 / 0.28); } }
 @media (prefers-color-scheme: dark) { .a-btn--primary, .a-btn--primary:focus-visible { box-shadow: none; } .a-btn--primary:hover { box-shadow: none; } }

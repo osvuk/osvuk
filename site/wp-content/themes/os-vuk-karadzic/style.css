@@ -1458,9 +1458,9 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 /* ------------------------------------------------------------------ Buttons after Serg's reference (dynamicbutton.framer.media, 14 Dec)
    Deep, dark pill with a white label and an arrow in a light tint of the same hue, sitting in a 48 px cap on the right.
    On hover the arrow flies out to the top right while a second arrow slides in from the bottom left (no colour flash, no lift).
-   The button keeps its width on hover, so neighbouring buttons never shift. Fez red base: white text 10.9:1, arrow 6.6:1. */
+   The button keeps its width on hover, so neighbouring buttons never shift. Base #590d22 (Serg's reference primary): white text 14:1, arrow #ffb3c1 8.3:1. */
 :root {
-	--btn-base: #7a1712; --btn-label: #ffffff; --btn-arrow: #ffb4a8;
+	--btn-base: #590d22; --btn-label: #ffffff; --btn-arrow: #ffb3c1; /* Serg: primary colour taken from his reference */
 	--arrow-ne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
 	--t-arrow: .45s cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -1493,7 +1493,10 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible { color: var(--btn-label); box-shadow: none; }
 }
 /* secondary: the same pill as an outline, arrow in the accent colour; hover darkens only the outline */
-.btn--secondary { background: transparent; color: var(--c-ink); border: 1px solid var(--c-border-strong); --btn-arrow: var(--c-accent); }
+.btn--secondary { background: transparent; color: var(--c-ink); border: 1px solid var(--c-border-strong); --btn-arrow: #590d22; }
+@media (prefers-color-scheme: dark) { .btn--secondary { --btn-arrow: #ffb3c1; } }
+/* dark mode: a faint rose edge keeps the dark pill readable as a button on the dark page */
+@media (prefers-color-scheme: dark) { .btn--primary, .btn--primary:hover, .btn--primary:focus-visible, .prose .wp-block-button__link, .prose .wp-block-button__link:hover { border-color: rgb(255 179 193 / 0.28); } }
 .btn--secondary:hover, .btn--secondary:focus-visible { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
 .btn:focus-visible, .prose .wp-block-button__link:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
 
