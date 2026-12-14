@@ -1771,3 +1771,7 @@ a:hover, .link-arrow:hover, a.meta__cat:hover, .prose .doc-read a:hover { color:
 /* While the page loads nothing transitions (Serg 14 Dec 20:32, iPhone/Brave: logo text purple and arrows blue on load,
    drawings popping). The <head> script sets html.preload, site.js removes it once the page is styled. */
 html.preload *, html.preload *::before, html.preload *::after { transition: none !important; }
+
+/* Footer quick links: "Школски летопис" opens the school's Facebook in a new tab; a small arrow marks the external link */
+.site-footer .menu-item-letopis a { display: inline-flex; align-items: center; gap: 6px; }
+.site-footer .menu a .icon-ext { display: block; flex: none; width: 16px; height: 16px; color: var(--c-footer-muted); }
