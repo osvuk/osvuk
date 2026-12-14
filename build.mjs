@@ -99,7 +99,7 @@ function buildListing(base, list, templateFile) {
         .replace(/(<meta property="og:title" content="[^"–]*?) – /, `$1 – Страна ${page} – `)
         .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${SITE_URL}${pageUrl}"`)
         .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${SITE_URL}${pageUrl}"`)
-        .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE_URL}${(items.find(p => p.image) || {}).image || '/wp-content/themes/os-vuk-karadzic/assets/img/logo.png'}"`);
+        .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE_URL}/wp-content/themes/os-vuk-karadzic/assets/img/drustvene-mreze.jpg"`);
       write(path.join(OUT, pageUrl, 'index.html'), html);
     } else {
       write(path.join(OUT, base, 'index.html'), html);
@@ -173,7 +173,7 @@ posts.forEach((p, i) => {
     html = read(file);
   } else {
     const desc = esc(p.excerpt).slice(0, 300);
-    const ogImg = SITE_URL + (p.image || '/wp-content/themes/os-vuk-karadzic/assets/img/logo.png');
+    const ogImg = SITE_URL + (p.image || '/wp-content/themes/os-vuk-karadzic/assets/img/drustvene-mreze.jpg');
     html = postTpl
       .replaceAll('{{TITLE}}', esc(p.title))
       .replaceAll('{{DESCRIPTION}}', desc)
