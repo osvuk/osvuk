@@ -206,3 +206,24 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 }
 /* the date field's calendar icon gets the same 20 px inset */
 .a-card input[type=date]::-webkit-calendar-picker-indicator { margin-right: 0; }
+
+/* Delete hover (Serg, 14 Dec evening): no red/orange at all; the button simply turns pure white.
+   Dark mode: white pill, dark label and trash icon. Light mode mirrors it: ink pill, white label (white on white would not show). */
+.a-btn--danger:hover, .a-icon--danger:hover, .a-tool--danger:hover,
+.a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible {
+	background-color: var(--c-ink); border-color: var(--c-ink); color: #fff;
+}
+.a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible { outline-color: var(--c-accent); }
+@media (prefers-color-scheme: dark) {
+	.a-btn--danger:hover, .a-icon--danger:hover, .a-tool--danger:hover,
+	.a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible { background-color: #fff; border-color: #fff; color: #1c2330; }
+}
+#confirm-yes.a-btn--danger:hover { background: var(--a-danger-hover); border-color: var(--a-danger-hover); color: var(--a-danger-ink); }
+
+/* Primary button edge in dark mode: the cap gets the same faint pink edge as the label, so the outline
+   runs all the way round (it stopped where the cap began). Same as the site's .btn--primary. */
+@media (prefers-color-scheme: dark) {
+	.a-btn.a-btn--primary::after { box-shadow: inset -1px 0 0 rgb(255 179 193 / .28), inset 0 1px 0 rgb(255 179 193 / .28), inset 0 -1px 0 rgb(255 179 193 / .28); }
+	.a-btn.a-btn--primary:not(:disabled):hover::after, .a-btn.a-btn--primary:focus-visible::after { box-shadow: none; }
+}
+.a-btn.a-btn--primary::after { transition: border-radius var(--btn-t), background-color var(--btn-t), background-position var(--btn-t), box-shadow var(--btn-t); }
