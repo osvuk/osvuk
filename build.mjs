@@ -249,6 +249,13 @@ posts.forEach((p, i) => {
     }
   };
   walk(OUT);
+  // the admin page loads its own files: give them a content hash too
+  const adminDir = path.join(OUT, 'admin'), adminHtml = path.join(adminDir, 'index.html');
+  if (fs.existsSync(adminHtml)) {
+    let h = read(adminHtml);
+    for (const f of ['admin.css', 'admin.js', 'pages.js']) if (fs.existsSync(path.join(adminDir, f))) h = h.replace(new RegExp(`(["'/])${f.replace('.', '\\.')}(\\?v=[^"']*)?(["'])`), `$1${f}?v=${hashOf(path.join(adminDir, f))}$3`);
+    fs.writeFileSync(adminHtml, h);
+  }
 }
 
 // ---------- list for the admin ----------
