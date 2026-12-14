@@ -51,6 +51,7 @@
 		<button class="a-link a-back" id="back" type="button">← Назад на листу</button>
 		<h1 id="edit-title">Нова вест</h1>
 		<form id="edit-form" class="a-card">
+			<p class="a-notice" id="legacy-note" hidden>Ово је стара вест са претходног сајта. Када је сачувате, прелази у нови облик: текст и поднаслови остају, а све фотографије се приказују у галерији испод текста.</p>
 			<label>Наслов<input name="title" maxlength="200" required></label>
 			<div class="a-row">
 				<label>Категорија
@@ -63,6 +64,7 @@
 			</div>
 			<label>Текст
 				<textarea name="body" rows="10" placeholder="Напишите текст вести. Празан ред између реченица прави нови пасус. Линкови (https://…) постају кликабилни."></textarea>
+				<span class="a-hint">Поднаслов: <code>##</code> на почетку реда. Списак: <code>-</code> на почетку сваког реда. Подебљано: <code>**реч**</code>. Линк: <code>[текст](https://…)</code>.</span>
 			</label>
 
 			<fieldset>

@@ -2,7 +2,9 @@ import { route, send, commit, readFile, fail, SLUG_RE, UPLOAD_RE } from './_lib.
 
 const CATS = { vesti: 'Вести', dogadjanja: 'Догађања' };
 const str = (v, max) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, max);
-const isUpload = src => typeof src === 'string' && UPLOAD_RE.test('site' + src);
+// files from the old WordPress site: may be kept in a post, never deleted from here
+const LEGACY_RE = /^\/wp-content\/uploads\/\d{4}\/\d{2}\/[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp|gif|pdf|docx?|xlsx?|pptx?)$/i;
+const isUpload = src => typeof src === 'string' && (UPLOAD_RE.test('site' + src) || LEGACY_RE.test(src));
 
 // POST /api/save { post, isNew, files: [{ path, sha }], remove: [path] }
 export default route(['POST'], async (req, res, user) => {
@@ -19,7 +21,9 @@ export default route(['POST'], async (req, res, user) => {
   const existing = await readFile(path);
   if (isNew && existing) throw fail(409, 'Вест са том адресом већ постоји.');
   if (!isNew && !existing) throw fail(404, 'Вест није пронађена.');
-  if (existing && JSON.parse(existing).legacy) throw fail(400, 'Старе вести из WordPress-а не могу да се мењају овде.');
+  // an old WordPress post is converted on its first save: from then on it is built from this JSON
+  // like any admin post, so its static page goes away
+  const wasLegacy = !!(existing && JSON.parse(existing).legacy);
   if (isNew && await readFile(`site/${slug}/index.html`)) throw fail(409, 'Страница са том адресом већ постоји.');
 
   const images = (Array.isArray(p.images) ? p.images : []).slice(0, 60).filter(im => isUpload(im.src)).map(im => ({
@@ -37,6 +41,7 @@ export default route(['POST'], async (req, res, user) => {
     { path, content: JSON.stringify(out, null, 2) + '\n' },
     ...files.map(f => ({ path: f.path, sha: f.sha })),
     ...removals.map(r => ({ path: r, delete: true })),
+    ...(wasLegacy ? [{ path: `site/${slug}/index.html`, delete: true }] : []),
   ]);
   send(res, 200, { ok: true, slug });
 });

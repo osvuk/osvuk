@@ -6,5 +6,8 @@ export default route(['GET'], async (req, res) => {
   if (!SLUG_RE.test(slug)) throw fail(400, 'Непозната вест.');
   const text = await readFile(`content/posts/${slug}.json`);
   if (!text) throw fail(404, 'Вест није пронађена.');
-  send(res, 200, JSON.parse(text));
+  const post = JSON.parse(text);
+  // an old WordPress post keeps its text in the static page: send it along so the editor can convert it
+  if (post.legacy) post.html = await readFile(`site/${slug}/index.html`) || '';
+  send(res, 200, post);
 });

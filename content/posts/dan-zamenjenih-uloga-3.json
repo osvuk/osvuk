@@ -15,5 +15,11 @@
   "thumbSize": [
     720,
     450
-  ]
+  ],
+  "cover": {
+    "src": "/wp-content/uploads/2026/11/teacher-teaching-in-front-of-blackboard-2021139-981x1024.jpg",
+    "card": "/wp-content/uploads/2026/11/teacher-teaching-in-front-of-blackboard-2021139-720x450.jpg",
+    "width": 981,
+    "height": 1024
+  }
 }

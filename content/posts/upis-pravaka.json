@@ -15,5 +15,11 @@
   "thumbSize": [
     720,
     450
-  ]
+  ],
+  "cover": {
+    "src": "/wp-content/uploads/2026/11/school-kids-teacher-seamless-pattern-drawing-style-1024x911.jpg",
+    "card": "/wp-content/uploads/2026/11/school-kids-teacher-seamless-pattern-drawing-style-720x450.jpg",
+    "width": 1024,
+    "height": 911
+  }
 }

@@ -15,5 +15,11 @@
   "thumbSize": [
     595,
     450
-  ]
+  ],
+  "cover": {
+    "src": "/wp-content/uploads/2026/11/viber-image-2022-04-19-16-27-20-228.jpg",
+    "card": "/wp-content/uploads/2026/11/viber-image-2022-04-19-16-27-20-228-595x450.jpg",
+    "width": 595,
+    "height": 905
+  }
 }

@@ -15,5 +15,11 @@
   "thumbSize": [
     720,
     450
-  ]
+  ],
+  "cover": {
+    "src": "/wp-content/uploads/2026/11/drzavna-zastava-srbije-krep-saten.jpg",
+    "card": "/wp-content/uploads/2026/11/drzavna-zastava-srbije-krep-saten-720x450.jpg",
+    "width": 800,
+    "height": 800
+  }
 }

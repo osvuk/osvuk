@@ -15,5 +15,11 @@
   "thumbSize": [
     240,
     180
-  ]
+  ],
+  "cover": {
+    "src": "/wp-content/uploads/2026/11/0-831d2-e5e750b1-orig-1024x975.png",
+    "card": "/wp-content/uploads/2026/11/0-831d2-e5e750b1-orig-720x450.png",
+    "width": 1024,
+    "height": 975
+  }
 }

@@ -73,9 +73,7 @@
 		$('#post-list').innerHTML = state.posts.filter(function (p) { return !q || p.title.toLowerCase().indexOf(q) !== -1; }).map(function (p) {
 			return '<li>' + (p.image ? '<img src="' + esc(p.image) + '" alt="" loading="lazy">' : '<span class="a-ph"></span>') +
 				'<span><strong>' + esc(p.title) + '</strong><small>' + shortDate(p.date) + ' · ' + esc(p.category) + (p.legacy ? ' · стара вест' : '') + '</small></span>' +
-				'<span>' + (p.legacy
-					? '<button class="a-btn a-btn--danger" data-del="' + esc(p.slug) + '" type="button">Обриши</button>'
-					: '<button class="a-btn" data-edit="' + esc(p.slug) + '" type="button">Измени</button>') + '</span></li>';
+				'<span><button class="a-btn" data-edit="' + esc(p.slug) + '" type="button">Измени</button></span></li>';
 		}).join('');
 	}
 	$('#search').addEventListener('input', renderList);
@@ -102,7 +100,7 @@
 
 	function openEditor(slug) {
 		state.editing = null; state.images = []; state.docs = []; state.removed = [];
-		form.reset(); form.date.value = today();
+		form.reset(); form.date.value = today(); $('#legacy-note').hidden = true;
 		msg($('.a-error', form)); msg($('.a-progress', form));
 		$('#edit-title').textContent = slug ? 'Измена вести' : 'Нова вест';
 		$('#delete').hidden = !slug;
@@ -111,6 +109,8 @@
 		if (!slug) { renderMedia(); snapshot = formState(); form.title.focus(); return; }
 		setBusy(true, 'Учитавам вест…');
 		api('post?slug=' + encodeURIComponent(slug)).then(function (p) {
+			if (p.legacy) { var c = fromLegacy(p); p.body = c.body; p.images = c.images; p.documents = c.documents; }
+			$('#legacy-note').hidden = !p.legacy;
 			state.editing = p;
 			form.title.value = p.title; form.categorySlug.value = p.categorySlug || 'vesti';
 			form.date.value = p.date.slice(0, 10); form.body.value = p.body || '';
@@ -118,6 +118,90 @@
 			state.docs = (p.documents || []).map(function (d) { return { saved: d, title: d.title }; });
 			renderMedia(); snapshot = formState(); setBusy(false);
 		}).catch(function (x) { setBusy(false); msg($('.a-error', form), x.message); });
+	}
+
+	// ---------- old WordPress post -> text with simple markup + photos ----------
+	// The old post lives in a static page; read its text block and turn it into what the editor uses.
+	function fromLegacy(p) {
+		var doc = new DOMParser().parseFromString(p.html || '', 'text/html');
+		var prose = doc.querySelector('.article .prose') || doc.querySelector('.prose');
+		var blocks = [], images = [], documents = [], seen = {};
+		var base = function (src) { return src.replace(/-\d+x\d+(\.\w+)$/, '$1'); };
+		function addImg(img) {
+			var src = img.getAttribute('src') || '';
+			if (!/^\/wp-content\/uploads\//.test(src) || seen[base(src)]) return;
+			seen[base(src)] = 1;
+			images.push({ src: src, card: src, width: +img.getAttribute('width') || undefined, height: +img.getAttribute('height') || undefined, alt: img.getAttribute('alt') || undefined });
+		}
+		function wrap(text, mark) {
+			return text.split('\n').map(function (line) {
+				var m = line.match(/^(\s*)([\s\S]*?)(\s*)$/);
+				return m[2] ? m[1] + mark + m[2] + mark + m[3] : line;
+			}).join('\n');
+		}
+		function inl(node) {
+			var out = '';
+			[].forEach.call(node.childNodes, function (n) {
+				if (n.nodeType === 3) { out += n.nodeValue.replace(/\s+/g, ' '); return; }
+				if (n.nodeType !== 1) return;
+				var tag = n.tagName.toUpperCase();
+				if (tag === 'BR') { out += '\n'; return; }
+				if (tag === 'IMG') { addImg(n); return; }
+				if (tag === 'BUTTON' || tag === 'SVG' || tag === 'SCRIPT' || tag === 'STYLE') return;
+				var inner = inl(n);
+				if (tag === 'STRONG' || tag === 'B') { out += wrap(inner, '**'); return; }
+				if (tag === 'A') {
+					var href = (n.getAttribute('href') || '').trim(), text = inner.replace(/\s+/g, ' ').trim();
+					if (!href || /^#/.test(href)) out += inner;
+					else if (text === href || !text) out += href;
+					else out += '[' + text.replace(/[\[\]]/g, '') + '](' + href.replace(/\s/g, '%20').replace(/\)/g, '%29') + ')';
+					return;
+				}
+				out += inner;
+			});
+			return out;
+		}
+		var clean = function (t) { return t.split('\n').map(function (l) { return l.trim(); }).join('\n').replace(/\n{2,}/g, '\n').trim(); };
+		var flat = function (t) { return clean(t).replace(/\n/g, ' '); };
+		function walk(el) {
+			[].forEach.call(el.children, function (n) {
+				var tag = n.tagName.toUpperCase(), t;
+				if (tag === 'P') { t = clean(inl(n)); if (t) blocks.push(t); }
+				else if (tag === 'H1' || tag === 'H2') { t = flat(inl(n)); if (t) blocks.push('## ' + t); }
+				else if (/^H[3-6]$/.test(tag)) { t = flat(inl(n)); if (t) blocks.push('### ' + t); }
+				else if (tag === 'UL' || tag === 'OL') {
+					var items = [].map.call(n.querySelectorAll('li'), function (li, i) { return (tag === 'OL' ? (i + 1) + '. ' : '- ') + flat(inl(li)); });
+					if (items.length) blocks.push(items.join('\n'));
+				}
+				else if (n.querySelector('table') || tag === 'TABLE') {
+					var rows = [].map.call(n.querySelectorAll('tr'), function (tr) {
+						return '| ' + [].map.call(tr.children, function (td) { return flat(inl(td)).replace(/\|/g, '/'); }).join(' | ') + ' |';
+					});
+					if (rows.length) blocks.push(rows.join('\n'));
+				}
+				else if (n.classList.contains('wp-block-file')) {
+					var a = n.querySelector('a[href]');
+					if (a) documents.push({ src: a.getAttribute('href'), title: flat(a.textContent) || a.getAttribute('href').split('/').pop() });
+				}
+				else if (tag === 'FIGURE' || n.querySelector('img')) { [].forEach.call(n.querySelectorAll('img'), addImg); }
+				else if (tag === 'DIV' || tag === 'SECTION') walk(n);
+				else { t = clean(inl(n)); if (t) blocks.push(t); }
+			});
+		}
+		if (prose) walk(prose);
+		// the old cover photo: keep it as the first photo so the card on the site stays the same
+		if (p.cover) {
+			var at = -1;
+			images.forEach(function (im, i) { if (base(im.src) === base(p.cover.src)) at = i; });
+			var cover = at === -1 ? { src: p.cover.src, card: p.cover.card, width: p.cover.width, height: p.cover.height } : images.splice(at, 1)[0];
+			cover.card = p.cover.card;
+			images.unshift(cover);
+		}
+		return {
+			body: blocks.join('\n\n'),
+			images: images,
+			documents: documents
+		};
 	}
 
 	function renderMedia() {
@@ -212,6 +296,7 @@
 		var off = -now.getTimezoneOffset(), sign = off >= 0 ? '+' : '-', oa = Math.abs(off);
 		var time = isNew || state.editing.date.slice(0, 10) !== d ? String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') : state.editing.date.slice(11, 16);
 		var date = d + 'T' + time + ':00' + sign + String(Math.floor(oa / 60)).padStart(2, '0') + ':' + String(oa % 60).padStart(2, '0');
+		if (!isNew && state.editing.date.slice(0, 10) === d) date = state.editing.date; // same day: keep the stored time and zone
 		var dir = '/uploads/' + d.slice(0, 4) + '/' + d.slice(5, 7) + '/';
 		var files = [], stamp = Date.now().toString(36);
 		var images = [], documents = [];

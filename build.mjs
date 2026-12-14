@@ -36,7 +36,10 @@ for (const p of posts) {
   }
 }
 function excerptOf(text) {
-  const t = text.replace(/\s+/g, ' ').trim();
+  // plain text for cards: drop the simple markup the editor allows (## headings, lists, tables, **bold**, [link](url))
+  const plain = text.replace(/^#{2,3} +/gm, '').replace(/^(?:- |\d+\. )/gm, '').replace(/^\|.*\|$/gm, '')
+    .replace(/\*\*([^*\n]+?)\*\*/g, '$1').replace(/\[([^\]\n]+)\]\([^)\s]+\)/g, '$1');
+  const t = plain.replace(/\s+/g, ' ').trim();
   return t.length <= 200 ? t : t.slice(0, 200).replace(/\s+\S*$/, '') + '…';
 }
 
@@ -149,9 +152,33 @@ ${newer ? `															<a class="next" href="/${newer.slug}/"><span>Нови�
 function linkify(s) {
   return s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1">$1</a>');
 }
+// inline markup: [text](url), **bold**, bare links
+function inline(raw) {
+  const links = [];
+  let s = esc(raw).replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|\/|mailto:|tel:)[^\s)]*)\)/g, (m, t, u) => {
+    links.push(`<a href="${u}">${t}</a>`); return `\u0000${links.length - 1}\u0000`;
+  });
+  s = linkify(s).replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => links[i].replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>'));
+}
+// one block of text (blocks are split by an empty line)
+function block(t) {
+  const lines = t.split('\n').map(l => l.trim()).filter(Boolean);
+  const h = lines[0].match(/^(#{2,3}) +(.+)$/);
+  if (h) {
+    const tag = h[1].length === 2 ? 'h2' : 'h3';
+    return [`<${tag} class="wp-block-heading">${inline(h[2])}</${tag}>`, ...(lines.length > 1 ? [block(lines.slice(1).join('\n'))] : [])].join('\n\n');
+  }
+  if (lines.every(l => /^- /.test(l))) return `<ul class="wp-block-list">${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+  if (lines.every(l => /^\d+\. /.test(l))) return `<ol class="wp-block-list">${lines.map(l => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;
+  if (lines.every(l => /^\|.*\|$/.test(l))) {
+    const rows = lines.filter(l => !/^\|[\s:|-]+\|$/.test(l)).map(l => l.slice(1, -1).split('|').map(c => `<td>${inline(c.trim())}</td>`).join(''));
+    return `<figure class="wp-block-table"><table><tbody>${rows.map(r => `<tr>${r}</tr>`).join('')}</tbody></table></figure>`;
+  }
+  return `<p class="wp-block-paragraph">${inline(lines.join('\n')).replace(/\n/g, '<br>')}</p>`;
+}
 function renderBody(p) {
-  const paras = (p.body || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
-    .map(t => `<p class="wp-block-paragraph">${linkify(esc(t)).replace(/\n/g, '<br>')}</p>`);
+  const paras = (p.body || '').replace(/\r\n/g, '\n').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(block);
   const imgs = p.images || [];
   let gallery = '';
   if (imgs.length === 1) {
