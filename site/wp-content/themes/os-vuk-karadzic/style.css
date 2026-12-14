@@ -518,8 +518,10 @@ a.meta__cat:hover { text-decoration: underline; }
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1; }
 
+/* Reduce motion stops movement only. Colour and outline fades are not motion, so hovers stay smooth for everyone. */
 @media (prefers-reduced-motion: reduce) {
-	*, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+	*, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+	.link-arrow:hover .icon, .btn:active { transform: none !important; }
 }
 @media print {
 	.topbar, .site-header, .section-nav, .site-footer, .post-nav { display: none !important; }
@@ -1122,7 +1124,7 @@ body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/asse
 }
 
 /* ------------------------------------------------------------------ Smooth hovers everywhere (Serg, 14 Dec): no state may switch instantly */
-:root { --t-hover: .2s var(--ease-out); }
+:root { --t-hover: .3s cubic-bezier(0.45, 0, 0.55, 1); } /* ease-in-out */
 a, button, summary, .btn, .chip, .icon-btn, .page-numbers, .main-nav a, .section-nav a, .topbar a, .site-footer a, .crumbs a,
 .prose .wp-block-file__button, .prose .wp-block-button__link, .prose ul.link-grid a, .post-nav a {
 	transition: color var(--t-hover), background-color var(--t-hover), border-color var(--t-hover),
