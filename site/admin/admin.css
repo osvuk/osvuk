@@ -20,7 +20,6 @@ legend { font-weight: 600; padding: 0 6px; }
 .a-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px;
 	border: 1px solid var(--c-border-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .a-btn--primary { background: var(--c-accent); border-color: var(--c-accent); color: #fffaf6; }
-.a-btn--danger { color: #a11d1d; border-color: #e3b4b4; }
 .a-btn:disabled { opacity: .55; cursor: progress; }
 .a-file { justify-self: start; }
 .a-link { background: none; border: 0; color: var(--c-accent); font: inherit; font-weight: 600; cursor: pointer; padding: 8px 0; min-height: 44px; }
@@ -61,7 +60,6 @@ legend { font-weight: 600; padding: 0 6px; }
 .a-part-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .a-icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--c-border-strong); background: var(--c-surface); font: inherit; font-size: 1.1rem; cursor: pointer; color: var(--c-ink); }
 .a-icon:disabled { opacity: .35; cursor: default; }
-.a-icon--danger { color: #a11d1d; border-color: #e3b4b4; }
 .a-add { margin-top: 12px; width: 100%; }
 .a-back { display: inline-block; }
 /* visual editor */
@@ -71,7 +69,6 @@ legend { font-weight: 600; padding: 0 6px; }
 .a-ctx { background: var(--c-gold-tint, #fbf1da); flex-wrap: wrap; align-items: center; position: fixed; left: 8px; right: 8px; bottom: 8px; margin: 0 auto; max-width: 744px; z-index: 6; box-shadow: 0 4px 24px rgba(0,0,0,.18); border: 1px solid var(--c-border-strong); }
 #view-section { padding-bottom: 140px; }
 .a-tool { flex: none; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--c-border-strong); background: var(--c-surface); font: inherit; font-size: .9rem; font-weight: 600; color: var(--c-ink); cursor: pointer; white-space: nowrap; }
-.a-tool--danger { color: #a11d1d; border-color: #e3b4b4; }
 .a-ctx-l { font-size: .85rem; color: var(--c-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
 .a-rte { min-height: 200px; padding: 12px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: var(--c-canvas); outline: none; overflow-wrap: anywhere; }
 .a-rte:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(150, 40, 30, .12); }
@@ -86,3 +83,17 @@ ul.a-rte, figure.a-rte { list-style: none; }
 #rte-wrap { min-width: 0; max-width: 100%; }
 .a-rte figure.wp-block-table { max-width: 100%; display: block; }
 .a-rte table { width: max-content; min-width: 100%; }
+/* destructive actions: filled red, white label, trash icon (readable in light and dark mode) */
+:root { --a-danger: #b3261e; --a-danger-hover: #9a1f18; --a-danger-ink: #fffaf6; }
+@media (prefers-color-scheme: dark) { :root { --a-danger: #c0392f; --a-danger-hover: #d24a3f; } }
+.a-btn--danger, .a-icon--danger, .a-tool--danger { background: var(--a-danger); border-color: var(--a-danger); color: var(--a-danger-ink); }
+.a-btn--danger:hover, .a-icon--danger:hover, .a-tool--danger:hover { background: var(--a-danger-hover); border-color: var(--a-danger-hover); }
+.a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible { outline: 3px solid var(--a-danger); outline-offset: 2px; }
+.a-btn--danger::before, .a-tool--danger::before, .a-icon--danger::before {
+	content: ""; flex: none; width: 18px; height: 18px; background: currentColor;
+	-webkit-mask: var(--a-trash) center / contain no-repeat; mask: var(--a-trash) center / contain no-repeat; }
+.a-tool--danger { display: inline-flex; align-items: center; gap: 6px; }
+.a-tool--danger::before { width: 16px; height: 16px; }
+.a-icon--danger { display: inline-flex; align-items: center; justify-content: center; font-size: 0; }
+:root { --a-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
+.a-dialog p { margin: 0 0 16px; }
