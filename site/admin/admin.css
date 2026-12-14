@@ -144,3 +144,9 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 .a-btn--primary:hover { background: #6e1430; border-color: #6e1430; }
 @media (prefers-color-scheme: dark) { .a-btn--primary, .a-btn--primary:focus-visible { border-color: rgb(255 179 193 / 0.28); } }
 @media (prefers-color-scheme: dark) { .a-btn--primary, .a-btn--primary:focus-visible { box-shadow: none; } .a-btn--primary:hover { box-shadow: none; } }
+
+/* one shape language with the site: controls are pills, containers share a 16px corner */
+.a-card input:not([type=file]), .a-card select, .a-search, .a-tool, .a-btn { border-radius: 999px; }
+.a-card textarea, .a-rte, .a-tools, .a-ctx, fieldset, .a-progress, .a-notice, .a-dialog, .a-card, .a-list li, .a-pages button { border-radius: 16px; }
+.a-list img, .a-list .a-ph, .a-images li { border-radius: 12px; }
+.a-tools .a-tool, .a-ctx .a-tool { border-radius: 999px; }

@@ -104,7 +104,7 @@ body {
 img, svg, video { max-width: 100%; height: auto; display: block; }
 a { color: var(--c-accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--c-accent-ink); text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; }
 h1, h2, h3, h4 { color: var(--c-ink); margin: 0; text-wrap: balance; }
 p { margin: 0; }
 .screen-reader-text, .sr-only {
@@ -1455,56 +1455,93 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 }
 .prose .wp-block-file .wp-block-file__button:hover { background: var(--c-btn); color: var(--c-btn-ink); }
 
-/* ------------------------------------------------------------------ Buttons after Serg's reference (dynamicbutton.framer.media, 14 Dec)
-   Deep, dark pill with a white label and an arrow in a light tint of the same hue, sitting in a 48 px cap on the right.
-   On hover the arrow flies out to the top right while a second arrow slides in from the bottom left (no colour flash, no lift).
-   The button keeps its width on hover, so neighbouring buttons never shift. Base #590d22 (Serg's reference primary): white text 14:1, arrow #ffb3c1 8.3:1. */
+/* ------------------------------------------------------------------ Buttons, rebuilt 1:1 from Serg's reference (dynamicbutton.framer.media)
+   Anatomy (measured from its CSS): a label piece (padding 16px 0 16px 24px, left side rounded) joined to a 48 x 48 cap
+   (right side rounded) holding a 24 px arrow 12 px from the edges. One pill at rest.
+   Hover: the label gets padding 16px 24px and rounds on both ends, the cap turns into a separate pink circle,
+   the pink arrow flies out top right and a wine arrow comes in from bottom left (cap overflow is hidden).
+   Built with the link's own pseudo-elements, so the markup stays a plain <a> (also safe in admin-edited pages):
+   ::before = label background, ::after = cap with both arrows as two background layers.
+   Colours: the reference's primary, wine #590d22 with a pink #ffb3c1 arrow. White label 13.9:1, arrow 8.3:1.
+   Only two buttons: primary (wine) and secondary (the same anatomy as an outline). */
 :root {
-	--btn-base: #590d22; --btn-label: #ffffff; --btn-arrow: #ffb3c1; /* Serg: primary colour taken from his reference */
-	--arrow-ne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
-	--t-arrow: .45s cubic-bezier(0.65, 0, 0.35, 1);
+	--btn-base: #590d22; --btn-pink: #ffb3c1; --btn-label: #ffffff;
+	--btn-t: .4s cubic-bezier(0.45, 0, 0.55, 1);
+	--arrow-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb3c1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
+	--arrow-wine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23590d22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
+	--arrow-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2330' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
 }
 .btn, .prose .wp-block-button__link {
-	position: relative; overflow: hidden; isolation: isolate;
-	min-height: 48px; padding: 0 56px 0 24px; border-radius: 999px;
-	font-weight: 600; line-height: 1; box-shadow: none;
+	position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+	min-height: 48px; padding: 16px 48px 16px 24px; border: 0; border-radius: 0;
+	background: none !important; box-shadow: none !important; outline-offset: 3px;
+	font: 500 1rem/16px var(--font-sans); letter-spacing: 0; text-decoration: none; color: var(--btn-label);
+	transition: padding var(--btn-t), color var(--btn-t);
 }
-.btn::before, .btn::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after {
-	content: "" / ""; position: absolute; top: calc(50% - 12px); right: 14px; width: 22px; height: 22px;
-	background-color: var(--btn-arrow);
-	-webkit-mask: var(--arrow-ne) center / contain no-repeat; mask: var(--arrow-ne) center / contain no-repeat;
-	transition: transform var(--t-arrow), background-color var(--t-hover);
+/* label piece */
+.btn::before, .prose .wp-block-button__link::before {
+	content: "" / ""; position: absolute; z-index: -1; inset: 0 48px 0 0;
+	background-color: var(--btn-base); border-radius: 80px 0 0 80px;
+	transition: border-radius var(--btn-t), background-color var(--btn-t), box-shadow var(--btn-t);
 }
-/* the second arrow waits outside the button, bottom left of the cap */
-.btn::after, .prose .wp-block-button__link::after { transform: translate(-36px, 36px); }
+/* cap: 48 x 48, arrow 1 (pink) centred, arrow 2 (wine) waiting outside at the bottom left */
+.btn::after, .prose .wp-block-button__link::after {
+	content: "" / ""; position: absolute; z-index: -1; top: calc(50% - 24px); right: 0; width: 48px; height: 48px;
+	border-radius: 0 80px 80px 0; background-color: var(--btn-base);
+	background-image: var(--arrow-pink), var(--arrow-wine);
+	background-size: 24px 24px; background-repeat: no-repeat;
+	background-position: 12px 12px, -19px 43px;
+	transition: border-radius var(--btn-t), background-color var(--btn-t), background-position var(--btn-t), box-shadow var(--btn-t);
+}
+.btn:hover, .btn:focus-visible, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible {
+	padding-right: 72px; color: var(--btn-label);
+}
 .btn:hover::before, .btn:focus-visible::before,
-.prose .wp-block-button__link:hover::before, .prose .wp-block-button__link:focus-visible::before { transform: translate(36px, -36px); }
+.prose .wp-block-button__link:hover::before, .prose .wp-block-button__link:focus-visible::before { border-radius: 80px; }
 .btn:hover::after, .btn:focus-visible::after,
-.prose .wp-block-button__link:hover::after, .prose .wp-block-button__link:focus-visible::after { transform: translate(0, 0); }
+.prose .wp-block-button__link:hover::after, .prose .wp-block-button__link:focus-visible::after {
+	border-radius: 80px; background-color: var(--btn-pink); background-position: 54px -42px, 12px 12px;
+}
 .btn:active { transform: none; }
+.btn:focus-visible, .prose .wp-block-button__link:focus-visible { outline: 3px solid var(--c-accent); }
+/* the link itself never draws a border or fill: older button rules (border on hover) must not show a box around the pieces */
+.btn, .btn:hover, .btn:focus-visible, .btn--primary, .btn--primary:hover, .btn--secondary, .btn--secondary:hover,
+.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible { border: 0 !important; }
+/* full-width buttons on phones keep their width; the pieces still split */
+.btn--primary, .btn--primary:hover { color: var(--btn-label); }
 
-/* primary: the deep pill, same in light and dark mode; hover is the arrow, the colour stays */
-.btn--primary, .btn--primary:hover, .btn--primary:focus-visible,
-.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible {
-	background: var(--btn-base); color: var(--btn-label); border: 1px solid var(--btn-base); box-shadow: none;
-}
+/* secondary: the same pill as a 1 px outline (wine arrow on light, pink on dark); on hover the cap fills wine */
+.btn--secondary, .btn--secondary:hover, .btn--secondary:focus-visible { color: var(--c-ink); }
+.btn--secondary::before { background-color: transparent;
+	box-shadow: inset 1px 0 0 var(--c-border-strong), inset 0 1px 0 var(--c-border-strong), inset 0 -1px 0 var(--c-border-strong); }
+.btn--secondary::after { background-color: transparent; background-image: var(--arrow-wine), var(--arrow-pink);
+	box-shadow: inset -1px 0 0 var(--c-border-strong), inset 0 1px 0 var(--c-border-strong), inset 0 -1px 0 var(--c-border-strong); }
+.btn--secondary:hover::before, .btn--secondary:focus-visible::before { box-shadow: inset 0 0 0 1px var(--c-ink); }
+.btn--secondary:hover::after, .btn--secondary:focus-visible::after { background-color: var(--btn-base); box-shadow: inset 0 0 0 1px var(--btn-base); }
 @media (prefers-color-scheme: dark) {
-	.btn--primary, .btn--primary:hover, .btn--primary:focus-visible,
-	.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible { color: var(--btn-label); box-shadow: none; }
+	.btn--secondary::after { background-image: var(--arrow-pink), var(--arrow-pink); }
+	/* the wine pill is almost as dark as the page: a faint pink edge on its outer side keeps it readable */
+	.btn--primary::before, .prose .wp-block-button__link::before {
+		box-shadow: inset 1px 0 0 rgb(255 179 193 / 0.28), inset 0 1px 0 rgb(255 179 193 / 0.28), inset 0 -1px 0 rgb(255 179 193 / 0.28); }
+	.btn--primary::after, .prose .wp-block-button__link::after {
+		box-shadow: inset -1px 0 0 rgb(255 179 193 / 0.28), inset 0 1px 0 rgb(255 179 193 / 0.28), inset 0 -1px 0 rgb(255 179 193 / 0.28); }
+	.btn--primary:hover::before, .btn--primary:focus-visible::before, .prose .wp-block-button__link:hover::before { box-shadow: inset 0 0 0 1px rgb(255 179 193 / 0.28); }
+	.btn--primary:hover::after, .btn--primary:focus-visible::after, .prose .wp-block-button__link:hover::after { box-shadow: none; }
 }
-/* secondary: the same pill as an outline, arrow in the accent colour; hover darkens only the outline */
-.btn--secondary { background: transparent; color: var(--c-ink); border: 1px solid var(--c-border-strong); --btn-arrow: #590d22; }
-@media (prefers-color-scheme: dark) { .btn--secondary { --btn-arrow: #ffb3c1; } }
-/* dark mode: a faint rose edge keeps the dark pill readable as a button on the dark page */
-@media (prefers-color-scheme: dark) { .btn--primary, .btn--primary:hover, .btn--primary:focus-visible, .prose .wp-block-button__link, .prose .wp-block-button__link:hover { border-color: rgb(255 179 193 / 0.28); } }
-.btn--secondary:hover, .btn--secondary:focus-visible { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
-.btn:focus-visible, .prose .wp-block-button__link:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+@media (forced-colors: active) {
+	.btn::before, .btn::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after { border: 1px solid ButtonText; }
+}
 
-/* reduced motion: the arrows cross-fade in place instead of travelling */
-@media (prefers-reduced-motion: reduce) {
-	.btn::after, .prose .wp-block-button__link::after { transform: none; opacity: 0; transition: opacity var(--t-hover); }
-	.btn::before, .prose .wp-block-button__link::before { transition: opacity var(--t-hover); }
-	.btn:hover::before, .btn:focus-visible::before, .prose .wp-block-button__link:hover::before { transform: none; opacity: 0; }
-	.btn:hover::after, .btn:focus-visible::after, .prose .wp-block-button__link:hover::after { opacity: 1; }
-}
-@media (forced-colors: active) { .btn::before, .btn::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after { background-color: ButtonText; } }
+/* ------------------------------------------------------------------ One shape language (Serg, 14 Dec: "ako koristimo jako zaobljeno, svuda")
+   Two radii only: everything you press or type into is a full pill (999px); everything that holds content
+   (cards, tables, accordions, images, the map) shares one 16px corner. No 4/6/10px leftovers. */
+:root { --r-pill: 999px; --r-sm: 16px; --r-md: 16px; --r-lg: 16px; }
+.main-nav a, .icon-btn, .menu-toggle, .skip-link, .search-form input[type="search"], .search-form button,
+.pagination .page-numbers, .prose ul.link-grid a, .prose .wp-block-file .wp-block-file__button,
+.section-nav a, .filter a, .chip, .to-top, .crumbs a { border-radius: var(--r-pill); }
+@media (max-width: 999px) { .main-nav a { border-radius: var(--r-pill); } }
+.prose .wp-block-file { border-radius: var(--r-pill); }
+/* focus ring follows the element's own shape (the old rule forced a 4px corner on anything focused) */
+.main-nav a:focus-visible, .btn:focus-visible, .icon-btn:focus-visible, .prose ul.link-grid a:focus-visible { border-radius: var(--r-pill); }
+.quick__icon { border-radius: 50%; }
+.news-list__img { border-radius: 12px; } /* nested inside a 16px card: a touch smaller */
