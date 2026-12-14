@@ -216,3 +216,33 @@
 	window.addEventListener('hashchange', openTarget);
 	openTarget();
 })();
+
+/* Light/dark switch in the footer: follows the system until the visitor picks a theme.
+   Picking the same theme as the system forgets the choice, so the site follows the system again. */
+(function () {
+	var root = document.documentElement, sys = window.matchMedia('(prefers-color-scheme: dark)');
+	var metas = [].slice.call(document.querySelectorAll('meta[name="theme-color"]'));
+	metas.forEach(function (m) { m.dataset.media = m.getAttribute('media') || ''; m.dataset.content = m.content; });
+	function current() { return root.getAttribute('data-theme') || (sys.matches ? 'dark' : 'light'); }
+	function paint() {
+		var t = current(), forced = root.hasAttribute('data-theme');
+		[].forEach.call(document.querySelectorAll('[data-set-theme]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === t)); });
+		metas.forEach(function (m) {
+			if (!forced) { m.setAttribute('media', m.dataset.media); m.content = m.dataset.content; return; }
+			var mine = m.dataset.media.indexOf(t) !== -1;
+			m.setAttribute('media', mine ? 'all' : 'not all');
+		});
+	}
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest && e.target.closest('[data-set-theme]');
+		if (!b) return;
+		var t = b.getAttribute('data-set-theme');
+		try {
+			if (t === (sys.matches ? 'dark' : 'light')) { root.removeAttribute('data-theme'); localStorage.removeItem('theme'); }
+			else { root.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+		} catch (err) { root.setAttribute('data-theme', t); }
+		paint();
+	});
+	if (sys.addEventListener) sys.addEventListener('change', paint);
+	paint();
+})();
