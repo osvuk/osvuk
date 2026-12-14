@@ -118,3 +118,8 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 .a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible { outline-color: var(--a-danger); }
 #confirm-yes.a-btn--danger { background: var(--a-danger); border-color: var(--a-danger); color: var(--a-danger-ink); }
 #confirm-yes.a-btn--danger:hover { background: var(--a-danger-hover); border-color: var(--a-danger-hover); }
+/* nothing instant in the admin either: baseline fade for every element (zero specificity) */
+:where(*, *::before, *::after) {
+	transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, text-decoration-color, fill, stroke;
+	transition-duration: .3s; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+}

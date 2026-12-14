@@ -1281,3 +1281,57 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 @media (forced-colors: active), print {
 	.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { display: none; }
 }
+
+/* ------------------------------------------------------------------ Nothing instant (Serg, 14 Dec)
+   1) Titles keep their colour on hover: the card outline and arrow carry the hover. */
+.news-feature:hover h3, .news-list a:hover h3, .post-card a:hover h2, .post-card > a:hover h2,
+.results h2 a:hover, .notice__title:hover, .quick a:hover .quick__label { color: inherit; }
+.news-feature h3, .news-list h3, .post-card h2 { color: var(--c-ink); }
+.notice__title, .notice__title:hover, .results h2 a, .results h2 a:hover { color: var(--c-ink); }
+
+/* 2) A baseline fade for every element (zero specificity, so any explicit rule still wins):
+      colours, backgrounds, outlines and shadows never jump. */
+:where(*, *::before, *::after) {
+	transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, text-decoration-color, fill, stroke;
+	transition-duration: .3s;
+	transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* 3) Mobile menu fades and slides in/out instead of popping (display can animate in current browsers;
+      older ones simply show it without the fade). */
+@media (max-width: 1079px) {
+	.main-nav {
+		opacity: 0; transform: translateY(-6px);
+		transition: opacity var(--t-hover), transform var(--t-hover), display .3s allow-discrete, overlay .3s allow-discrete;
+	}
+	.main-nav.is-open { opacity: 1; transform: none; }
+	@starting-style { .main-nav.is-open { opacity: 0; transform: translateY(-6px); } }
+}
+/* menu button: the two icons sit in the same spot, cross-fade and turn instead of swapping */
+@media (max-width: 1079px) {
+	.menu-toggle { display: inline-grid; grid-auto-flow: column; align-items: center; justify-content: center; column-gap: var(--s-2); }
+	.menu-toggle .icon-open, .menu-toggle .icon-close { display: block; grid-area: 1 / 1; transition: opacity var(--t-hover), transform var(--t-hover); }
+	.menu-toggle > span { grid-area: 1 / 2; }
+	.menu-toggle .icon-close { opacity: 0; transform: rotate(-90deg); }
+	.menu-toggle[aria-expanded="true"] .icon-open { display: block; opacity: 0; transform: rotate(90deg); }
+	.menu-toggle[aria-expanded="true"] .icon-close { opacity: 1; transform: none; }
+}
+
+/* 4) Accordions open and close smoothly (height animates where supported; elsewhere they still open normally) */
+@supports (interpolate-size: allow-keywords) {
+	:root { interpolate-size: allow-keywords; }
+	.prose .wp-block-details::details-content {
+		block-size: 0; overflow: clip;
+		transition: block-size var(--t-hover), content-visibility .3s allow-discrete;
+	}
+	.prose .wp-block-details[open]::details-content { block-size: auto; }
+}
+.prose .wp-block-details summary::after { transition: transform var(--t-hover), background-color var(--t-hover); }
+
+/* 5) "Show all photos": the extra photos fade in */
+.prose .wp-block-gallery > figure.wp-block-image { transition: opacity var(--t-hover), display .3s allow-discrete; }
+@starting-style { .prose .wp-block-gallery:not(.is-collapsed) > figure.wp-block-image { opacity: 0; } }
+
+/* 6) Back-to-top and other moving bits use the same ease-in-out */
+.to-top { transition: opacity var(--t-hover), transform var(--t-hover), background-color var(--t-hover); }
+.link-arrow .icon { transition: transform var(--t-hover), color var(--t-hover); }
