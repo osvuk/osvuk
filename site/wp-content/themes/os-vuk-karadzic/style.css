@@ -1335,3 +1335,24 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 /* 6) Back-to-top and other moving bits use the same ease-in-out */
 .to-top { transition: opacity var(--t-hover), transform var(--t-hover), background-color var(--t-hover); }
 .link-arrow .icon { transition: transform var(--t-hover), color var(--t-hover); }
+
+/* Primary buttons (Serg, 14 Dec: salmon fill + white text in dark mode was unreadable).
+   One deep logo red in BOTH colour schemes, white label: #b3261e on white text is 6.0:1, hover #8e1d17 is 8.3:1.
+   Flat colours (no gradient) so the hover fades smoothly; a thin top highlight and a soft red glow give it body. */
+:root { --c-btn: #b3261e; --c-btn-hover: #8e1d17; --c-btn-ink: #ffffff; --c-btn-edge: #8e1d17; }
+.btn--primary, .btn--primary:hover,
+.prose .wp-block-button__link, .prose .wp-block-button__link:hover {
+	background: var(--c-btn); color: var(--c-btn-ink); border: 1px solid var(--c-btn-edge);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 8px rgb(179 38 30 / 0.22);
+}
+.btn--primary:hover, .prose .wp-block-button__link:hover,
+.btn--primary:focus-visible, .prose .wp-block-button__link:focus-visible {
+	background: var(--c-btn-hover); border-color: #6f1611;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 4px 14px rgb(179 38 30 / 0.32);
+}
+@media (prefers-color-scheme: dark) {
+	.btn--primary, .btn--primary:hover, .prose .wp-block-button__link, .prose .wp-block-button__link:hover { color: var(--c-btn-ink); }
+	.btn--primary, .prose .wp-block-button__link { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.2); }
+	.btn--primary:hover, .prose .wp-block-button__link:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(0 0 0 / 0.2), 0 4px 16px rgb(179 38 30 / 0.35); }
+}
+.prose .wp-block-file .wp-block-file__button:hover { background: var(--c-btn); color: var(--c-btn-ink); }
