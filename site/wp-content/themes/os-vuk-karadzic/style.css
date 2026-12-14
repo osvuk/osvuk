@@ -905,3 +905,147 @@ body.category-dogadjanja { --pg-a: #6a3aa0; --pg-b: #a8325f; --pg-tint: #b89be0;
 @media (forced-colors: active) { .quick a, .info-grid .card { border-color: CanvasText; } }
 .quick__icon { background: var(--q, var(--c-accent)); color: #fffaf6; box-shadow: 0 4px 10px color-mix(in oklab, var(--q, var(--c-accent)) 30%, transparent); }
 @media (prefers-color-scheme: dark) { .quick__icon { color: #1a1714; box-shadow: none; } }
+
+/* ------------------------------------------------------------------ Illustrated cards (14 Dec): coloured banner with line drawings, white body */
+/* Drawings are single-colour SVG masks in assets/illus (made by tools/illus.py), painted with background-color.
+   Banner colours stay deep in both schemes so the white title always passes WCAG AA (≥ 5:1). */
+.quick li:nth-child(1) { --qb: #1f5f99; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/raspored.svg); }
+.quick li:nth-child(2) { --qb: #127a72; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/zvono.svg); }
+.quick li:nth-child(3) { --qb: #6a3aa0; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/kalendar.svg); }
+.quick li:nth-child(4) { --qb: #b0441c; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/upis.svg); }
+.quick li:nth-child(5) { --qb: #2c7046; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/uzina.svg); }
+.quick li:nth-child(6) { --qb: #374a7a; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/dokumenta.svg); }
+.info-grid .card:nth-child(1) { --qb: #127a72; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/zvono.svg); }
+.info-grid .card:nth-child(2) { --qb: #6a3aa0; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/projekti.svg); }
+.info-grid .card:nth-child(3) { --qb: #9e2a2b; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/kontakt.svg); }
+
+/* the banner: shared by quick tiles and info cards */
+.quick__banner, .info-grid .card__title {
+	position: relative; isolation: isolate; overflow: hidden;
+	color: #fffaf6;
+	background:
+		radial-gradient(70% 110% at 100% 0%, rgb(255 255 255 / 0.16), transparent 65%),
+		linear-gradient(135deg var(--in-oklab), var(--qb), color-mix(in oklab, var(--qb), #000 22%));
+}
+.quick__banner::after, .info-grid .card__title::after {
+	content: "" / ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+	background: #fff; opacity: 0.55;
+	-webkit-mask: var(--art) right bottom / auto 100% no-repeat;
+	mask: var(--art) right bottom / auto 100% no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+	.quick__banner, .info-grid .card__title {
+		background:
+			radial-gradient(70% 110% at 100% 0%, rgb(255 255 255 / 0.10), transparent 65%),
+			linear-gradient(135deg var(--in-oklab), color-mix(in oklab, var(--qb), #000 12%), color-mix(in oklab, var(--qb), #000 38%));
+	}
+	.quick__banner::after, .info-grid .card__title::after { opacity: 0.42; }
+}
+
+/* quick tiles: banner on top, white body below with the icon "badge" sitting on the seam */
+.quick a {
+	display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden;
+	background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px;
+}
+.quick a:hover { border-color: var(--c-border-strong); }
+.quick__banner { display: block; min-height: 128px; padding: var(--s-4) var(--s-5); }
+.quick__label { color: #fffaf6; font: 600 1.125rem/1.25 var(--font-serif); letter-spacing: -0.01em; max-width: 13ch; margin: 0; text-wrap: balance; }
+.quick a:hover .quick__label { color: #fffaf6; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.quick__body { position: relative; display: block; flex: 1; padding: var(--s-6) var(--s-5) var(--s-4); }
+.quick__desc { color: var(--c-muted); }
+.quick__icon {
+	position: absolute; left: var(--s-4); top: -24px;
+	width: 48px; height: 48px; border-radius: 50%;
+	background: var(--c-surface); color: var(--qb);
+	box-shadow: 0 0 0 3px var(--c-surface), 0 3px 10px rgb(0 0 0 / 0.18);
+}
+.quick__icon .icon { width: 24px; height: 24px; }
+@media (prefers-color-scheme: dark) { .quick__icon { background: var(--q); color: #1a1714; box-shadow: 0 0 0 3px var(--c-surface); } }
+@media (max-width: 767px) {
+	.quick a { padding: 0; gap: 0; border-radius: 14px; }
+	.quick__banner { min-height: 100px; padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); }
+	.quick__banner::after { -webkit-mask-size: auto 86%; mask-size: auto 86%; }
+	.quick__label { font-size: 1rem; max-width: 11ch; }
+	.quick__body { min-height: 30px; padding: 0; }
+	.quick__icon { width: 40px; height: 40px; top: -20px; left: var(--s-3); }
+	.quick__icon .icon { width: 20px; height: 20px; }
+}
+
+/* info cards on the home page: the title becomes the banner */
+.info-grid .card { position: relative; overflow: hidden; border-top: 1px solid var(--c-border); border-radius: 16px; padding-top: 0; }
+.info-grid .card__title {
+	display: block; min-height: 116px; margin: 0 calc(-1 * var(--s-5)) var(--s-6);
+	padding: var(--s-4) var(--s-5); font-size: var(--fs-lg); color: #fffaf6;
+}
+.info-grid .card__title .icon {
+	position: absolute; left: var(--s-4); bottom: -24px; z-index: 1;
+	box-sizing: border-box; width: 48px; height: 48px; padding: 12px; border-radius: 50%;
+	background: var(--c-surface); color: var(--qb);
+	box-shadow: 0 0 0 3px var(--c-surface), 0 3px 10px rgb(0 0 0 / 0.18);
+}
+/* the badge hangs below the banner, so the banner must not clip it */
+.info-grid .card__title { overflow: visible; }
+.info-grid .card__title::after { border-radius: inherit; }
+@media (prefers-color-scheme: dark) { .info-grid .card__title .icon { background: var(--card); color: #1a1714; box-shadow: 0 0 0 3px var(--c-surface); } }
+
+/* page heads: the page's own drawing on the right instead of plain rings */
+body { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-default.svg); }
+body.page-slug-nastava { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-nastava.svg); }
+body.page-slug-roditelji { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-roditelji.svg); }
+body.page-slug-o-skoli { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-o-skoli.svg); }
+body.page-slug-skolski-zivot { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-skolski-zivot.svg); }
+body.page-slug-dokumenta, body.parent-pageid-651 { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-dokumenta.svg); }
+body.page-slug-kontakt { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-kontakt.svg); }
+body.blog, body.category-vesti { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-vesti.svg); }
+body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/pg-dogadjanja.svg); }
+.page-head::after {
+	inset: 0 0 0 auto; top: 0; right: max(0px, calc((100% - var(--container)) / 2)); width: 100%; height: 100%;
+	border: 0; border-radius: 0; box-shadow: none;
+	background: #fff; opacity: 0.5;
+	-webkit-mask: var(--pg-art) right center / auto 100% no-repeat;
+	mask: var(--pg-art) right center / auto 100% no-repeat;
+}
+@media (max-width: 640px) {
+	.page-head::after {
+		inset: 0 0 auto auto; right: 0; top: 0; width: 100%; height: 100%; border: 0; box-shadow: none;
+		opacity: 0.32;
+		-webkit-mask-position: right -40px top 0; mask-position: right -40px top 0;
+		-webkit-mask-size: auto min(100%, 190px); mask-size: auto min(100%, 190px);
+	}
+}
+
+/* news without a photo: a small drawing in a soft tint; the colour changes along the list */
+.placeholder-img { position: relative; background: color-mix(in oklab, var(--ph, var(--hue-red)) 12%, var(--c-surface)); }
+.placeholder-img .icon { display: none; }
+.placeholder-img::after {
+	content: "" / ""; position: absolute; inset: 8%;
+	background: var(--ph, var(--hue-red));
+	-webkit-mask: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest-mala.svg) center / contain no-repeat;
+	mask: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest-mala.svg) center / contain no-repeat;
+}
+.cards > :nth-child(4n+1), .news-list li:nth-child(4n+1) { --ph: var(--hue-blue); }
+.cards > :nth-child(4n+2), .news-list li:nth-child(4n+2) { --ph: var(--hue-teal); }
+.cards > :nth-child(4n+3), .news-list li:nth-child(4n+3) { --ph: var(--hue-violet); }
+.cards > :nth-child(4n+4), .news-list li:nth-child(4n+4) { --ph: var(--hue-orange); }
+
+/* the featured text-only news on the home page gets a banner too */
+.news-feature--text { --qb: #9e2a2b; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest.svg); border-top: 1px solid var(--c-border); border-radius: 16px; overflow: hidden; padding-top: 0; }
+.news-feature--text::before {
+	content: "" / ""; display: block; height: 132px; margin: 0 calc(-1 * var(--s-6)) var(--s-5);
+	background:
+		radial-gradient(70% 110% at 100% 0%, rgb(255 255 255 / 0.16), transparent 65%),
+		linear-gradient(135deg var(--in-oklab), var(--qb), color-mix(in oklab, var(--qb), #000 22%));
+}
+.news-feature--text { position: relative; }
+.news-feature--text::after {
+	content: "" / ""; position: absolute; left: 0; right: 0; top: 0; height: 132px; pointer-events: none;
+	background: #fff; opacity: 0.55;
+	-webkit-mask: var(--art) right bottom / auto 100% no-repeat;
+	mask: var(--art) right bottom / auto 100% no-repeat;
+}
+
+/* forced colours: drawings are decoration only */
+@media (forced-colors: active) {
+	.quick__banner::after, .info-grid .card__title::after, .page-head::after, .placeholder-img::after, .news-feature--text::after { display: none; }
+	.quick__banner, .info-grid .card__title { border-bottom: 1px solid CanvasText; }
+}
