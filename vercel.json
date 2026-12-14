@@ -3,5 +3,10 @@
   "outputDirectory": "dist",
   "installCommand": "",
   "framework": null,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false
+    }
+  }
 }
