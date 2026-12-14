@@ -1220,6 +1220,90 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.prose[data-sections] > h2:not(:first-child) { margin-top: var(--s-8); padding-top: var(--s-7); }
 }
 
+/* ------------------------------------------------------------------ Gradients back (Serg, 14 Dec: "fale mi gradienti po sekcijama, narocito na hero")
+   Every section gets its own soft colour wash from the logo and subject palette; the home hero gets the strongest one.
+   Washes fade into the canvas at the edges, so neighbouring sections blend instead of meeting at a hard line.
+   The FOOTER stays one solid colour (that was the point). No dots, no patterns. */
+.hero {
+	background:
+		radial-gradient(55% 75% at 100% 0%, rgb(179 38 30 / 0.18), transparent 70%),
+		radial-gradient(50% 70% at 0% 10%, rgb(226 160 60 / 0.26), transparent 70%),
+		var(--c-canvas);
+}
+/* home 1: quick links, cool blue → violet glow behind the cards */
+.section--flush {
+	background:
+		radial-gradient(50% 60% at 0% 40%, rgb(31 95 153 / 0.10), transparent 70%),
+		radial-gradient(45% 55% at 100% 70%, rgb(106 58 160 / 0.10), transparent 70%),
+		var(--c-canvas);
+}
+/* home 2: news band, warm red → gold */
+.section--sunk {
+	background:
+		radial-gradient(55% 70% at 100% 0%, rgb(226 160 60 / 0.16), transparent 70%),
+		radial-gradient(50% 70% at 0% 100%, rgb(179 38 30 / 0.12), transparent 70%),
+		linear-gradient(180deg, var(--c-sunk), var(--c-sunk));
+}
+/* home 3: useful info, teal → green */
+.section[aria-label] {
+	background:
+		radial-gradient(50% 65% at 0% 0%, rgb(30 130 120 / 0.12), transparent 70%),
+		radial-gradient(45% 60% at 100% 100%, rgb(60 130 60 / 0.10), transparent 70%),
+		var(--c-canvas);
+}
+/* pages: the page's own colour (same as its head) washes softly into the top of the body and fades out */
+.page-body {
+	background:
+		radial-gradient(60% 420px at 100% 0%, color-mix(in srgb, var(--pg-b, #b3261e) 12%, transparent), transparent 70%),
+		radial-gradient(50% 380px at 0% 0%, color-mix(in srgb, var(--pg-a, #b3261e) 10%, transparent), transparent 70%),
+		var(--c-canvas);
+}
+@media (prefers-color-scheme: dark) {
+	.hero {
+		background:
+			radial-gradient(55% 75% at 100% 0%, rgb(240 138 128 / 0.18), transparent 70%),
+			radial-gradient(50% 70% at 0% 10%, rgb(226 182 92 / 0.14), transparent 70%),
+			var(--c-canvas);
+	}
+	.section--flush {
+		background:
+			radial-gradient(50% 60% at 0% 40%, rgb(100 160 230 / 0.12), transparent 70%),
+			radial-gradient(45% 55% at 100% 70%, rgb(170 130 230 / 0.12), transparent 70%),
+			var(--c-canvas);
+	}
+	.section--sunk {
+		background:
+			radial-gradient(55% 70% at 100% 0%, rgb(226 182 92 / 0.10), transparent 70%),
+			radial-gradient(50% 70% at 0% 100%, rgb(240 138 128 / 0.10), transparent 70%),
+			linear-gradient(180deg, var(--c-sunk), var(--c-sunk));
+	}
+	.section[aria-label] {
+		background:
+			radial-gradient(50% 65% at 0% 0%, rgb(90 200 185 / 0.10), transparent 70%),
+			radial-gradient(45% 60% at 100% 100%, rgb(130 200 120 / 0.09), transparent 70%),
+			var(--c-canvas);
+	}
+	.page-body {
+		background:
+			radial-gradient(60% 420px at 100% 0%, color-mix(in srgb, var(--pg-tint, #f08a80) 12%, transparent), transparent 70%),
+			radial-gradient(50% 380px at 0% 0%, color-mix(in srgb, var(--pg-tint, #f08a80) 8%, transparent), transparent 70%),
+			var(--c-canvas);
+	}
+}
+/* phones: the hero is narrow and tall, so the glows need to be wider to show */
+@media (max-width: 767px) {
+	.hero { background:
+		radial-gradient(110% 70% at 100% 0%, rgb(179 38 30 / 0.22), transparent 70%),
+		radial-gradient(110% 70% at 0% 45%, rgb(226 160 60 / 0.32), transparent 70%), var(--c-canvas); }
+}
+@media (max-width: 767px) and (prefers-color-scheme: dark) {
+	.hero { background:
+		radial-gradient(110% 70% at 100% 0%, rgb(240 138 128 / 0.22), transparent 70%),
+		radial-gradient(110% 70% at 0% 45%, rgb(226 182 92 / 0.16), transparent 70%), var(--c-canvas); }
+}
+.site-footer { background: var(--c-footer); } /* still solid */
+@media (forced-colors: active) { .hero, .section, .page-body { background: Canvas; } }
+
 /* ------------------------------------------------------------------ Drawings in the margins (Serg, 14 Dec, v2)
    One colour for all: white at 10 % in dark mode (ink at 7 % in light mode, where white would vanish).
    They live OUTSIDE the content column: one big drawing at a page edge per section plus one small one thrown elsewhere,
