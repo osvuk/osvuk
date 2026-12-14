@@ -1733,19 +1733,20 @@ a:hover, .link-arrow:hover, a.meta__cat:hover, .prose .doc-read a:hover { color:
 /* ------------------------------------------------------------------ Light/dark switch in the footer (Serg, 14 Dec)
    Default follows the system. A choice is kept in localStorage and set as <html data-theme>;
    build.mjs (tools/theme-css.mjs) makes every colour-scheme media block obey it.
-   Same behaviour as every other menu/pill: rest no fill, hover soft fill + light text, active solid primary + white. */
+   Icons only (Serg), right side next to Facebook. Same behaviour as every other menu/pill:
+   rest no fill, hover soft fill + light text, active solid primary + white. */
+.footer-end { display: inline-flex; align-items: center; gap: 16px; }
 .theme-switch { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: var(--r-pill); }
 .theme-switch button {
-	display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 0; border-radius: var(--r-pill);
-	background: transparent; color: var(--c-footer-muted); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer;
+	display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r-pill);
+	background: transparent; color: var(--c-footer-muted); cursor: pointer;
 	transition: background-color var(--t-hover), color var(--t-hover);
 }
-.theme-switch .icon { width: 18px; height: 18px; flex: none; }
+.theme-switch .icon { width: 20px; height: 20px; }
 .theme-switch button:hover { background: rgb(255 255 255 / 0.10); color: var(--c-footer-ink); }
 .theme-switch button[aria-pressed="true"], .theme-switch button[aria-pressed="true"]:hover { background: var(--brand); color: #fff; }
 .theme-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .footer-bottom { align-items: center; }
 @media (max-width: 767px) {
-	.footer-bottom { flex-direction: column; align-items: flex-start; }
-	.theme-switch button { min-height: 44px; }
+	.theme-switch button { width: 44px; height: 44px; }
 }

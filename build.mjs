@@ -283,7 +283,7 @@ posts.forEach((p, i) => {
   const HEAD = `<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
   const SUN = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
   const MOON = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-  const SWITCH = `<div class="theme-switch" role="group" aria-label="Изглед сајта"><button type="button" data-set-theme="light" aria-pressed="false">${SUN}<span>Светла</span></button><button type="button" data-set-theme="dark" aria-pressed="false">${MOON}<span>Тамна</span></button></div>`;
+  const SWITCH = `<span class="theme-switch" role="group" aria-label="Изглед сајта"><button type="button" data-set-theme="light" aria-pressed="false" title="Светла тема">${SUN}<span class="sr-only">Светла тема</span></button><button type="button" data-set-theme="dark" aria-pressed="false" title="Тамна тема">${MOON}<span class="sr-only">Тамна тема</span></button></span>`;
   const walk = d => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
@@ -292,7 +292,7 @@ posts.forEach((p, i) => {
       const before = read(p);
       let html = before;
       if (!html.includes("localStorage.getItem('theme')")) html = html.replace(/<meta charset=["']?UTF-8["']?\s*\/?>/i, m => m + '\n\t' + HEAD);
-      if (!html.includes('class="theme-switch"')) html = html.replace(/(<div class="footer-bottom">\s*<span>[\s\S]*?<\/span>)/, (m, a) => a + '\n\t\t\t' + SWITCH);
+      if (!html.includes('class="theme-switch"')) html = html.replace(/(<div class="footer-bottom">\s*<span>[\s\S]*?<\/span>\s*)<span>/, (m, a) => a + '<span class="footer-end">' + SWITCH);
       if (html !== before) fs.writeFileSync(p, html);
     }
   };
