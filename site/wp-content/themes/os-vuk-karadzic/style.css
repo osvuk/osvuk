@@ -1215,3 +1215,15 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.news-feature:not(.news-feature--text) .news-feature__img { aspect-ratio: auto; flex: 1 1 180px; min-height: 180px; }
 }
 .news-feature .link-arrow { color: var(--c-accent); }
+
+/* More air between sections (Serg, 14 Dec). Home bands: 96 px desktop / 64 px phone. Page parts: 96 / 64 px above each part's title. */
+.section { padding-block: var(--s-9); }
+.section--flush { padding-top: 0; padding-bottom: var(--s-9); }
+.hero { padding-bottom: var(--s-8); }
+.prose[data-sections] > h2:not(:first-child) { margin-top: var(--s-9); padding-top: var(--s-8); }
+@media (max-width: 767px) {
+	.section { padding-block: var(--s-8); }
+	.section--flush { padding-top: 0; padding-bottom: var(--s-8); }
+	.hero { padding-bottom: var(--s-6); }
+	.prose[data-sections] > h2:not(:first-child) { margin-top: var(--s-8); padding-top: var(--s-7); }
+}
