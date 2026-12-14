@@ -103,3 +103,16 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 	transition: color .3s cubic-bezier(0.45, 0, 0.55, 1), background-color .3s cubic-bezier(0.45, 0, 0.55, 1),
 		border-color .3s cubic-bezier(0.45, 0, 0.55, 1), box-shadow .3s cubic-bezier(0.45, 0, 0.55, 1), opacity .3s cubic-bezier(0.45, 0, 0.55, 1);
 }
+
+/* Delete buttons are secondary (Serg, 14 Dec): no fill, 1px outline, text and trash icon in the text colour
+   (white in dark mode, ink in light). Only the final "Да, обриши" in the confirm dialog stays filled red. */
+.a-btn--danger, .a-icon--danger, .a-tool--danger {
+	background: transparent; border: 1px solid currentColor; color: var(--c-ink);
+}
+@media (prefers-color-scheme: dark) { .a-btn--danger, .a-icon--danger, .a-tool--danger { color: #f4f1ec; } }
+.a-btn--danger:hover, .a-icon--danger:hover, .a-tool--danger:hover {
+	background: color-mix(in srgb, currentColor 10%, transparent); border-color: currentColor;
+}
+.a-btn--danger:focus-visible, .a-icon--danger:focus-visible, .a-tool--danger:focus-visible { outline-color: currentColor; }
+#confirm-yes.a-btn--danger { background: var(--a-danger); border-color: var(--a-danger); color: var(--a-danger-ink); }
+#confirm-yes.a-btn--danger:hover { background: var(--a-danger-hover); border-color: var(--a-danger-hover); }
