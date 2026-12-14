@@ -1454,3 +1454,54 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.btn--primary:hover, .prose .wp-block-button__link:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(0 0 0 / 0.2), 0 4px 16px rgb(179 38 30 / 0.35); }
 }
 .prose .wp-block-file .wp-block-file__button:hover { background: var(--c-btn); color: var(--c-btn-ink); }
+
+/* ------------------------------------------------------------------ Buttons after Serg's reference (dynamicbutton.framer.media, 14 Dec)
+   Deep, dark pill with a white label and an arrow in a light tint of the same hue, sitting in a 48 px cap on the right.
+   On hover the arrow flies out to the top right while a second arrow slides in from the bottom left (no colour flash, no lift).
+   The button keeps its width on hover, so neighbouring buttons never shift. Fez red base: white text 10.9:1, arrow 6.6:1. */
+:root {
+	--btn-base: #7a1712; --btn-label: #ffffff; --btn-arrow: #ffb4a8;
+	--arrow-ne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E");
+	--t-arrow: .45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.btn, .prose .wp-block-button__link {
+	position: relative; overflow: hidden; isolation: isolate;
+	min-height: 48px; padding: 0 56px 0 24px; border-radius: 999px;
+	font-weight: 600; line-height: 1; box-shadow: none;
+}
+.btn::before, .btn::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after {
+	content: "" / ""; position: absolute; top: calc(50% - 12px); right: 14px; width: 22px; height: 22px;
+	background-color: var(--btn-arrow);
+	-webkit-mask: var(--arrow-ne) center / contain no-repeat; mask: var(--arrow-ne) center / contain no-repeat;
+	transition: transform var(--t-arrow), background-color var(--t-hover);
+}
+/* the second arrow waits outside the button, bottom left of the cap */
+.btn::after, .prose .wp-block-button__link::after { transform: translate(-36px, 36px); }
+.btn:hover::before, .btn:focus-visible::before,
+.prose .wp-block-button__link:hover::before, .prose .wp-block-button__link:focus-visible::before { transform: translate(36px, -36px); }
+.btn:hover::after, .btn:focus-visible::after,
+.prose .wp-block-button__link:hover::after, .prose .wp-block-button__link:focus-visible::after { transform: translate(0, 0); }
+.btn:active { transform: none; }
+
+/* primary: the deep pill, same in light and dark mode; hover is the arrow, the colour stays */
+.btn--primary, .btn--primary:hover, .btn--primary:focus-visible,
+.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible {
+	background: var(--btn-base); color: var(--btn-label); border: 1px solid var(--btn-base); box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+	.btn--primary, .btn--primary:hover, .btn--primary:focus-visible,
+	.prose .wp-block-button__link, .prose .wp-block-button__link:hover, .prose .wp-block-button__link:focus-visible { color: var(--btn-label); box-shadow: none; }
+}
+/* secondary: the same pill as an outline, arrow in the accent colour; hover darkens only the outline */
+.btn--secondary { background: transparent; color: var(--c-ink); border: 1px solid var(--c-border-strong); --btn-arrow: var(--c-accent); }
+.btn--secondary:hover, .btn--secondary:focus-visible { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
+.btn:focus-visible, .prose .wp-block-button__link:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+
+/* reduced motion: the arrows cross-fade in place instead of travelling */
+@media (prefers-reduced-motion: reduce) {
+	.btn::after, .prose .wp-block-button__link::after { transform: none; opacity: 0; transition: opacity var(--t-hover); }
+	.btn::before, .prose .wp-block-button__link::before { transition: opacity var(--t-hover); }
+	.btn:hover::before, .btn:focus-visible::before, .prose .wp-block-button__link:hover::before { transform: none; opacity: 0; }
+	.btn:hover::after, .btn:focus-visible::after, .prose .wp-block-button__link:hover::after { opacity: 1; }
+}
+@media (forced-colors: active) { .btn::before, .btn::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after { background-color: ButtonText; } }

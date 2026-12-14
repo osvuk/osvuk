@@ -138,3 +138,8 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 	.a-btn--primary:hover, .a-btn--primary:focus-visible { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 0 0 1px rgb(0 0 0 / 0.2), 0 4px 16px rgb(179 38 30 / 0.35); }
 }
 .a-btn--primary:focus-visible { outline: 3px solid var(--c-focus, #b3261e); outline-offset: 2px; }
+/* primary admin buttons follow the site's new button colour (deep fez red, flat, white label); actions such as
+   Save or New keep their own label/icon, no travelling arrow (it means "go somewhere" on the public site) */
+.a-btn--primary, .a-btn--primary:hover, .a-btn--primary:focus-visible { background: var(--btn-base, #7a1712); border-color: var(--btn-base, #7a1712); color: #fff; box-shadow: none; }
+.a-btn--primary:hover { background: #8e1d17; border-color: #8e1d17; }
+@media (prefers-color-scheme: dark) { .a-btn--primary, .a-btn--primary:focus-visible { box-shadow: none; } .a-btn--primary:hover { box-shadow: none; } }
