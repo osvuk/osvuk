@@ -749,3 +749,73 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 599px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 .prose, .post-card, .news-feature, .news-list { overflow-wrap: anywhere; }
 .prose a { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ Page colours: every page head gets its own gradient */
+/* --pg-a / --pg-b: gradient stops (white text passes WCAG AA on both); --pg-tint: the page colour on dark backgrounds */
+body { --pg-a: #9e2a2b; --pg-b: #b0461d; --pg-tint: #e0857d; }
+body.page-slug-nastava { --pg-a: #1f5f99; --pg-b: #127a72; --pg-tint: #7fb8e6; }
+body.page-slug-roditelji { --pg-a: #b0441c; --pg-b: #9a5a10; --pg-tint: #f0a26a; }
+body.page-slug-o-skoli { --pg-a: #8e2526; --pg-b: #8a5f14; --pg-tint: #e6b26a; }
+body.page-slug-skolski-zivot { --pg-a: #a3306b; --pg-b: #5b44a8; --pg-tint: #d98bb8; }
+body.page-slug-dokumenta, body.parent-pageid-651 { --pg-a: #374a7a; --pg-b: #2b6f7a; --pg-tint: #9fb0dd; }
+body.page-slug-kontakt { --pg-a: #2c7046; --pg-b: #4e7a26; --pg-tint: #8fcf9b; }
+body.category-dogadjanja { --pg-a: #6a3aa0; --pg-b: #a8325f; --pg-tint: #b89be0; }
+
+.page-head {
+	position: relative; overflow: hidden; isolation: isolate;
+	border-bottom: 0; color: #fffaf6;
+	background:
+		radial-gradient(60% 120% at 88% 0%, rgb(255 255 255 / 0.20), transparent 60%),
+		radial-gradient(50% 90% at 0% 100%, rgb(0 0 0 / 0.16), transparent 70%),
+		linear-gradient(120deg, var(--pg-a) 0%, var(--pg-b) 100%);
+}
+/* soft rings in the corner: a little life without competing with the title */
+.page-head::after {
+	content: ""; position: absolute; z-index: -1; pointer-events: none;
+	right: -120px; top: -140px; width: 420px; height: 420px; border-radius: 50%;
+	border: 56px solid rgb(255 255 255 / 0.07);
+	box-shadow: 0 0 0 64px rgb(255 255 255 / 0.04);
+}
+.page-head h1 { color: #fffaf6; }
+.page-head .page-head__lead { color: rgb(255 250 246 / 0.9); }
+.page-head .crumbs, .page-head .crumbs a { color: rgb(255 250 246 / 0.82); }
+.page-head .crumbs a:hover { color: #fffaf6; }
+.page-head .crumbs li + li::before { color: rgb(255 250 246 / 0.5); }
+.page-head .crumbs [aria-current] { color: #fffaf6; }
+.page-head :focus-visible { outline-color: #fffaf6; }
+@media (max-width: 640px) { .page-head::after { width: 260px; height: 260px; right: -110px; top: -110px; border-width: 36px; box-shadow: 0 0 0 40px rgb(255 255 255 / 0.04); } }
+@media (prefers-color-scheme: dark) {
+	.page-head {
+		background:
+			linear-gradient(rgb(18 16 14 / 0.28), rgb(18 16 14 / 0.28)),
+			radial-gradient(60% 120% at 88% 0%, rgb(255 255 255 / 0.14), transparent 60%),
+			linear-gradient(120deg, var(--pg-a) 0%, var(--pg-b) 100%);
+	}
+}
+
+/* the page colour carries into the numbered sections and the side navigation */
+.prose[data-sections] > h2::before { color: var(--pg-a); }
+@media (prefers-color-scheme: dark) { .prose[data-sections] > h2::before { color: var(--pg-tint); } }
+
+/* home: a warm wash of the school colours behind the intro */
+.hero {
+	background:
+		radial-gradient(55% 80% at 100% 0%, rgb(184 134 42 / 0.16), transparent 70%),
+		radial-gradient(60% 90% at 0% 0%, rgb(158 42 43 / 0.12), transparent 70%),
+		linear-gradient(180deg, transparent 60%, var(--c-canvas));
+}
+@media (prefers-color-scheme: dark) {
+	.hero {
+		background:
+			radial-gradient(55% 80% at 100% 0%, rgb(226 182 92 / 0.12), transparent 70%),
+			radial-gradient(60% 90% at 0% 0%, rgb(224 133 125 / 0.14), transparent 70%);
+	}
+}
+.section-nav a.is-active { color: var(--pg-a); border-left-color: var(--pg-a); }
+@media (min-width: 1000px) { .section-nav a.is-active::before { color: var(--pg-a); } }
+@media (max-width: 999px) { .section-nav a.is-active { background: var(--pg-a); border-color: var(--pg-a); color: #fffaf6; } }
+@media (prefers-color-scheme: dark) {
+	.section-nav a.is-active { color: var(--pg-tint); border-left-color: var(--pg-tint); }
+	@media (min-width: 1000px) { .section-nav a.is-active::before { color: var(--pg-tint); } }
+	@media (max-width: 999px) { .section-nav a.is-active { background: var(--pg-a); border-color: var(--pg-a); color: #fffaf6; } }
+}
