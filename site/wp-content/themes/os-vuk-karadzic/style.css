@@ -888,13 +888,6 @@ body.category-dogadjanja { --pg-a: #6a3aa0; --pg-b: #a8325f; --pg-tint: #b89be0;
 .info-grid .card:nth-child(3) { --card: var(--hue-red); }
 .info-grid .card__title .icon { color: var(--card, var(--c-accent)); }
 
-/* footer: deep burgundy with a soft glow */
-.site-footer {
-	background:
-		radial-gradient(50% 80% at 100% 0%, rgb(226 160 60 / 0.12), transparent 70%),
-		linear-gradient(160deg var(--in-oklab), #3a1516, #231f1b 60%);
-}
-@media (prefers-color-scheme: dark) { .site-footer { background: radial-gradient(50% 80% at 100% 0%, rgb(226 160 60 / 0.08), transparent 70%), linear-gradient(160deg var(--in-oklab), #2a1212, #12100e 60%); } }
 
 /* forced colours: gradients disappear, keep borders visible */
 @media (forced-colors: active) { .quick a, .info-grid .card { border-color: CanvasText; } }
@@ -1180,8 +1173,7 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 .topbar { background: var(--c-accent); color: rgb(255 255 255 / 0.88); }
 .topbar a, .topbar a:hover { color: #fff; }
 @media (prefers-color-scheme: dark) { .topbar { background: #3a1613; } }
-.site-footer { background: var(--c-footer); }
-@media (prefers-color-scheme: dark) { .site-footer { background: var(--c-footer); } }
+.site-footer { background: var(--c-footer); } /* solid, no gradient */
 .btn--primary, .btn--primary:hover { background: var(--c-accent); }
 
 /* sections are not a sequence: no 01 / 02 counters */
