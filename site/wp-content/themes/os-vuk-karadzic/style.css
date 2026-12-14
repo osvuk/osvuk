@@ -1219,3 +1219,65 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.hero { padding-bottom: var(--s-6); }
 	.prose[data-sections] > h2:not(:first-child) { margin-top: var(--s-8); padding-top: var(--s-7); }
 }
+
+/* ------------------------------------------------------------------ Quiet drawings as a thread through the site (Serg, 14 Dec)
+   1-2 small single drawings per section, very low opacity, placed ONLY in the empty spacing between sections
+   (the section's own top/bottom padding, or the gap above a page part's title), so they never sit behind or over content.
+   None in the footer. Single objects come from tools/illus.py (assets/illus/o-*.svg). */
+:root { --deco-size: 44px; --deco-op: 0.16; --deco-edge: max(var(--gutter), calc((100% - var(--container)) / 2)); }
+@media (prefers-color-scheme: dark) { :root { --deco-op: 0.15; } }
+@media (max-width: 767px) { :root { --deco-size: 34px; } }
+
+.section, .page-body { position: relative; }
+.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after {
+	content: "" / ""; position: absolute; pointer-events: none;
+	width: var(--deco-size); height: var(--deco-size);
+	background-color: var(--deco-c, var(--pg-a)); opacity: var(--deco-op);
+	-webkit-mask: var(--deco) center / contain no-repeat; mask: var(--deco) center / contain no-repeat;
+	transform: rotate(var(--deco-r, 0deg));
+}
+@media (prefers-color-scheme: dark) {
+	.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { background-color: var(--deco-c-dark, var(--pg-tint)); }
+}
+/* top accent sits in the middle of the section's top padding, bottom accent in the middle of its bottom padding */
+.section::before { top: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge); }
+.section::after { bottom: calc((var(--s-9) - var(--deco-size)) / 2); left: var(--deco-edge); }
+@media (max-width: 767px) {
+	.section::before { top: calc((var(--s-8) - var(--deco-size)) / 2); }
+	.section::after { bottom: calc((var(--s-8) - var(--deco-size)) / 2); }
+}
+
+/* home: quick links (no top padding: two drawings in the bottom gap) */
+.section--flush::before { top: auto; bottom: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge);
+	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-pencil.svg); --deco-r: -24deg; --deco-c: var(--hue-orange); --deco-c-dark: var(--hue-orange); }
+.section--flush::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-book-open.svg); --deco-r: -8deg; --deco-c: var(--hue-blue); --deco-c-dark: var(--hue-blue); }
+@media (max-width: 767px) { .section--flush::before { bottom: calc((var(--s-8) - var(--deco-size)) / 2); } }
+/* home: news */
+.section--sunk::before { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-plane.svg); --deco-r: 8deg; --deco-c: var(--hue-violet); --deco-c-dark: var(--hue-violet); }
+.section--sunk::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg); --deco-c: var(--hue-teal); --deco-c-dark: var(--hue-teal); }
+/* home: useful info */
+.section[aria-label]::before { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-notes.svg); --deco-r: 10deg; --deco-c: var(--hue-rasp); --deco-c-dark: var(--hue-rasp); }
+.section[aria-label]::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-apple.svg); --deco-r: -6deg; --deco-c: var(--hue-green); --deco-c-dark: var(--hue-green); }
+
+/* pages: one drawing in the gap above each part's title, at the right end of the text column, above the thin divider line */
+.prose[data-sections] > h2:not(:first-child) { position: relative; }
+.prose[data-sections] > h2:not(:first-child)::after {
+	right: 0; top: calc(-1 * var(--s-9) + (var(--s-9) - var(--deco-size)) / 2);
+	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-book-open.svg);
+}
+@media (max-width: 767px) { .prose[data-sections] > h2:not(:first-child)::after { top: calc(-1 * var(--s-8) + (var(--s-8) - var(--deco-size)) / 2); } }
+.prose[data-sections] > h2:nth-of-type(6n+2)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-clock.svg); --deco-r: 6deg; }
+.prose[data-sections] > h2:nth-of-type(6n+3)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-pencil.svg); --deco-r: -24deg; }
+.prose[data-sections] > h2:nth-of-type(6n+4)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-globe.svg); --deco-r: -6deg; }
+.prose[data-sections] > h2:nth-of-type(6n+5)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-bulb.svg); --deco-r: 8deg; }
+.prose[data-sections] > h2:nth-of-type(6n)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-palette.svg); --deco-r: -10deg; }
+.prose[data-sections] > h2:nth-of-type(6n+1):not(:first-child)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-star.svg); --deco-r: 12deg; }
+/* pages and the news list: one more in the empty space at the very bottom, before the footer */
+.page-body::after {
+	bottom: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge);
+	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg);
+}
+
+@media (forced-colors: active), print {
+	.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { display: none; }
+}

@@ -211,3 +211,10 @@ page('pg-default', [('cap', 186, 54, 120, -6), ('books', 294, 104, 74, 4), ('spa
 scene('vest-mala', (160, 100), [('newspaper', 44, 14, 70, -6), ('pencil', 98, 54, 44, -40), ('sparkle', 104, 6, 28, 0)],
       [blob(80, 50, 38), dot(28, 26), plus(136, 80), ring(26, 80, 3.5)])
 print('ok', len(os.listdir(OUT)))
+
+# ---------------------------------------------------------------- single objects for the quiet background accents (48 x 48)
+for n in ['book_open', 'pencil', 'ruler', 'setsquare', 'calculator', 'clock', 'globe', 'palette', 'notes', 'ball',
+          'plane', 'apple', 'atom', 'sparkle', 'star', 'bulb', 'leaf', 'flask', 'cap', 'microscope']:
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 52 52">{place(n, 0, 0, 48, 0, sw=2.0)}</svg>'
+    open(os.path.join(OUT, 'o-' + n.replace('_', '-') + '.svg'), 'w').write(svg)
+print('objects ok')
