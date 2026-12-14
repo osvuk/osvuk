@@ -1651,3 +1651,37 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
 	@view-transition { navigation: none; }
 }
+
+/* ------------------------------------------------------------------ Brand colour (Serg, 14 Dec, taken from xapobank.com)
+   Primary #c34813, hover #ff4c00 (their button colours). It replaces the wine buttons and the soft salmon accent.
+   RULE: red (#b3261e) on controls is ONLY for delete and alert actions (admin "Обриши", the confirm dialog).
+   The red top bar stays: it is the school's colour from the logo, not a button.
+   Contrast: white on #c34813 4.9:1. Accent TEXT: #c34813 on white 4.9:1 (light); #ff4c00 on the dark page 5.0+:1 (dark).
+   White on the #ff4c00 hover is 3.3:1 (below AA for 16 px text; it only shows while the pointer is on it). */
+:root {
+	--brand: #c34813; --brand-hover: #ff4c00;
+	--c-accent: #c34813; --c-accent-ink: #9a380d; --c-accent-tint: #fbece4;
+	--btn-base: var(--brand); --btn-pink: var(--brand-hover);
+	--c-btn: var(--brand); --c-btn-hover: var(--brand-hover); --c-btn-edge: var(--brand);
+	--c-alert: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+	:root { --c-accent: #ff4c00; --c-accent-ink: #ff7a40; --c-accent-tint: rgb(255 76 0 / 0.14); }
+}
+@media (prefers-color-scheme: light) { .topbar { background: #b3261e; } }
+
+/* primary button: orange label and cap with a white arrow; on hover both pieces turn bright orange */
+.btn::after, .prose .wp-block-button__link::after { background-image: var(--arrow-white), var(--arrow-white); }
+.btn:not(.btn--secondary):hover::before, .btn:not(.btn--secondary):focus-visible::before,
+.prose .wp-block-button__link:hover::before, .prose .wp-block-button__link:focus-visible::before { background-color: var(--brand-hover); }
+.btn--secondary::after { background-image: var(--arrow-ink), var(--arrow-ink); }
+@media (prefers-color-scheme: dark) {
+	.btn--secondary::after { background-image: var(--arrow-white), var(--arrow-white); }
+	/* the orange is bright enough on the dark page: no extra edge */
+	.btn--primary::before, .btn--primary::after, .prose .wp-block-button__link::before, .prose .wp-block-button__link::after,
+	.btn--primary:hover::before, .btn--primary:focus-visible::before, .prose .wp-block-button__link:hover::before { box-shadow: none; }
+	/* filled controls use the button orange (white text), not the brighter text orange */
+	.section-nav a.is-active { background: var(--brand); border-color: var(--brand); }
+	.prose .wp-block-file .wp-block-file__button:hover { background: var(--brand); }
+}
+.prose .wp-block-file .wp-block-file__button:hover { color: #fff; }

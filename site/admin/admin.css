@@ -227,3 +227,14 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 	.a-btn.a-btn--primary:not(:disabled):hover::after, .a-btn.a-btn--primary:focus-visible::after { box-shadow: none; }
 }
 .a-btn.a-btn--primary::after { transition: border-radius var(--btn-t), background-color var(--btn-t), background-position var(--btn-t), box-shadow var(--btn-t); }
+
+/* Brand colour (Serg, 14 Dec): primary #c34813, hover #ff4c00, white icons; red only for delete (see the site's style.css) */
+:root { --plus-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); --check-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.a-btn.a-btn--primary, .a-btn.a-btn--primary:hover, .a-btn.a-btn--primary:focus-visible { --ico-a: var(--arrow-white); --ico-b: var(--arrow-white); }
+.a-btn--plus { --ico-a: var(--plus-white) !important; --ico-b: var(--plus-white) !important; }
+.a-btn--check { --ico-a: var(--check-white) !important; --ico-b: var(--check-white) !important; }
+.a-btn.a-btn--primary:not(:disabled):hover::before, .a-btn.a-btn--primary:focus-visible::before { background-color: var(--brand-hover); }
+@media (prefers-color-scheme: dark) {
+	.a-btn.a-btn--primary::before, .a-btn.a-btn--primary::after,
+	.a-btn.a-btn--primary:hover::before, .a-btn.a-btn--primary:not(:disabled):hover::after { box-shadow: none; }
+}
