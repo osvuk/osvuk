@@ -1554,3 +1554,59 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 @media (prefers-color-scheme: dark) {
 	.btn--secondary::after { background-image: var(--arrow-white), var(--arrow-white); }
 }
+
+/* ------------------------------------------------------------------ Type system on the 4 px grid (Serg, 14 Dec: nav 16, hero text 18, nothing "off")
+   Every size AND every line height is a multiple of 4. Seven steps, nothing in between:
+     Display  48/56 (phone 36/44)  700  -0.02em   page title, home title
+     H2       32/40 (phone 28/36)  600  -0.01em   section titles, page part titles
+     H3       24/32 (phone 20/28)  600            card titles, featured news title
+     H4       20/28                600            sub-headings in text, news titles in lists, mobile menu
+     H5       18/24                600            quick-link labels, small list titles, school name
+     Lead     18/28                400            intro text under a title
+     Body     16/28 text · 16/24 interface  400 (links in nav/UI 500)
+     Small    14/20                400/600        dates, labels, tables, chips, captions, footer
+   Weights: 400 / 500 / 600 / 700 only (no 650, no 900). */
+:root {
+	--fs-sm: 0.875rem; --fs-base: 1rem; --fs-lead: 1.125rem; --fs-h5: 1.125rem; --fs-md: 1.25rem; --fs-lg: 1.5rem;
+	--fs-xl: 2rem; --fs-2xl: 3rem;
+	--lh-sm: 20px; --lh-ui: 24px; --lh-body: 28px; --lh-h5: 24px; --lh-md: 28px; --lh-lg: 32px; --lh-xl: 40px; --lh-2xl: 56px;
+}
+@media (max-width: 767px) { :root { --fs-lg: 1.25rem; --lh-lg: 28px; --fs-xl: 1.75rem; --lh-xl: 36px; --fs-2xl: 2.25rem; --lh-2xl: 44px; } }
+
+body { font-size: var(--fs-base); line-height: var(--lh-ui); }
+strong, b, strong strong, strong b, b strong { font-weight: 600; }
+.prose strong, .prose b { font-weight: 700; }
+
+/* Display */
+.hero h1, .page-head h1, .article__head h1 { font-size: var(--fs-2xl); line-height: var(--lh-2xl); font-weight: 700; letter-spacing: -0.02em; }
+/* H2 */
+.section__title, .prose h2, .prose[data-sections] > h2 { font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 600; letter-spacing: -0.01em; }
+/* H3 */
+.card__title, .news-feature h3, .news-feature--text h3, .aside-title { font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: 600; letter-spacing: -0.01em; }
+/* H4 */
+.prose h3, .prose .wp-block-details h3, .post-card h2, .results h2, .notice__title, .footer-brand strong { font-size: var(--fs-md); line-height: var(--lh-md); font-weight: 600; letter-spacing: 0; }
+/* H5 */
+.quick__label, .news-list h3, .news-list--compact h3, .prose h4, .page-slug-dokumenta .prose h3, .brand__name { font-size: var(--fs-h5); line-height: var(--lh-h5); font-weight: 600; letter-spacing: 0; }
+/* Lead */
+.hero__lead, .page-head__lead, .prose .lead { font-size: var(--fs-lead); line-height: var(--lh-body); font-weight: 400; }
+/* Body: running text 16/28, interface 16/24 */
+.prose p, .prose li, .prose .wp-block-details p, .news-feature p, .card p { font-size: var(--fs-base); line-height: var(--lh-body); }
+.main-nav a, .search-form input, .link-arrow, .contact-list a, .post-card p, .post-nav a,
+.prose ul.link-grid a, .prose .wp-block-file > a:first-child, .hero__facts a, .hero__facts li { font-size: var(--fs-base); line-height: var(--lh-ui); }
+.main-nav a { font-weight: 500; }
+/* Small */
+.topbar, .brand__place, .meta, .crumbs, .quick__desc, .contact-list span, .notice__label, .section-nav__title, .section-nav a,
+.prose .wp-block-table table, .card .wp-block-table thead th, .prose .wp-block-image figcaption, .prose .doc-read,
+.prose .wp-block-file .wp-block-file__button, .chip, .filters a, .post-nav span, .footer-brand p, .site-footer h2,
+.footer-contact span, .footer-bottom, .news-list--compact .meta, .pagination .page-numbers {
+	font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.section-nav a.is-active { font-weight: 600; }
+
+/* hero contact facts: the value is what a parent needs, so it is the bigger line; the label is the small one */
+.hero__facts strong { font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 600; color: var(--c-muted); }
+.hero__facts li { color: var(--c-ink); }
+
+/* phones: the menu opens as a list of big targets (H4), the brand stays on one line */
+@media (max-width: 999px) { .main-nav a { font-size: var(--fs-md); line-height: var(--lh-md); } }
+@media (max-width: 559px) { .brand__name { font-size: 1rem; line-height: 24px; } .brand__place { font-size: 0.75rem; line-height: 16px; } }
+@media (max-width: 767px) { .hero__lead { font-size: var(--fs-lead); line-height: var(--lh-body); } .quick__label { font-size: var(--fs-base); line-height: var(--lh-ui); } }
