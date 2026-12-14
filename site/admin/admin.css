@@ -242,5 +242,5 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 /* tabs behave like the site's menu (Serg, 14 Dec): hover = soft grey fill, current = solid orange with white text, no underline */
 .a-tabs { padding: 8px 16px; gap: 8px; }
 .a-tabs button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink-2); }
-.a-tabs button:hover { background: var(--c-sunk); color: var(--c-ink); }
+.a-tabs button:hover { background: var(--c-hover); color: var(--c-ink); }
 .a-tabs button[aria-current="page"], .a-tabs button[aria-current="page"]:hover { background: var(--brand); color: #fff; border-bottom-color: transparent; }
