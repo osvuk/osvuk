@@ -1120,3 +1120,32 @@ body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/asse
 	.prose .wp-block-table.contact-table td a { display: block; padding-block: var(--s-2); font-weight: 600; word-break: break-all; }
 	.prose .wp-block-table.contact-table td a[href^="mailto"] { word-break: normal; overflow-wrap: anywhere; }
 }
+
+/* ------------------------------------------------------------------ Smooth hovers everywhere (Serg, 14 Dec): no state may switch instantly */
+:root { --t-hover: .2s var(--ease-out); }
+a, button, summary, .btn, .chip, .icon-btn, .page-numbers, .main-nav a, .section-nav a, .topbar a, .site-footer a, .crumbs a,
+.prose .wp-block-file__button, .prose .wp-block-button__link, .prose ul.link-grid a, .post-nav a {
+	transition: color var(--t-hover), background-color var(--t-hover), border-color var(--t-hover),
+		box-shadow var(--t-hover), text-decoration-color var(--t-hover), opacity var(--t-hover);
+}
+.btn { transition: color var(--t-hover), background-color var(--t-hover), border-color var(--t-hover), box-shadow var(--t-hover), transform .15s var(--ease-out); }
+.link-arrow .icon { transition: transform var(--t-hover), color var(--t-hover); }
+.quick a, .news-list a, .post-card > a, .news-feature--text { transition: border-color var(--t-hover), box-shadow var(--t-hover), background-color var(--t-hover); }
+.news-feature h3, .news-list h3, .post-card h2, .quick__label, .quick__arrow, .quick__icon, .results h2 a { transition: color var(--t-hover), background-color var(--t-hover); }
+.prose .wp-block-table tbody tr > td { transition: background-color var(--t-hover); }
+
+/* underlines fade in instead of popping: the line is always there, only its colour changes */
+a:hover { text-decoration-thickness: 1px; }
+.hero__facts a, .notice__title, a.meta__cat, .contact-list a, .crumbs a, .prose .doc-read a, .results h2 a, .site-footer a {
+	text-decoration-line: underline; text-decoration-color: transparent; text-underline-offset: 0.2em;
+}
+.hero__facts a:hover, .notice__title:hover, a.meta__cat:hover, .contact-list a:hover, .crumbs a:hover,
+.prose .doc-read a:hover, .results h2 a:hover, .site-footer a:hover { text-decoration-color: currentColor; }
+/* primary button: a gradient cannot fade into a flat colour, so the hover darkens it with an inset shade (box-shadow does animate) */
+.btn--primary, .btn--primary:hover { background: linear-gradient(180deg var(--in-oklab), color-mix(in oklab, var(--c-accent), white 8%), var(--c-accent)); }
+.btn--primary { box-shadow: 0 1px 0 rgb(255 255 255 / 0.15) inset, 0 4px 12px color-mix(in oklab, var(--c-accent) 30%, transparent), inset 0 0 0 999px rgb(0 0 0 / 0); }
+.btn--primary:hover { box-shadow: 0 1px 0 rgb(255 255 255 / 0.15) inset, 0 4px 12px color-mix(in oklab, var(--c-accent) 30%, transparent), inset 0 0 0 999px rgb(0 0 0 / 0.16); }
+@media (prefers-color-scheme: dark) {
+	.btn--primary { box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0); }
+	.btn--primary:hover { box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14); }
+}
