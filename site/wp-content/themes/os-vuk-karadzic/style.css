@@ -819,3 +819,89 @@ body.category-dogadjanja { --pg-a: #6a3aa0; --pg-b: #a8325f; --pg-tint: #b89be0;
 	@media (min-width: 1000px) { .section-nav a.is-active::before { color: var(--pg-tint); } }
 	@media (max-width: 999px) { .section-nav a.is-active { background: var(--pg-a); border-color: var(--pg-a); color: #fffaf6; } }
 }
+
+/* ------------------------------------------------------------------ Vibrancy pass (14 Dec): a cheerful school palette used with a system */
+/* One colour per subject area. Dark values on light backgrounds, light tints on dark. */
+:root {
+	--hue-blue: #1f5f99; --hue-teal: #127a72; --hue-violet: #6a3aa0; --hue-orange: #b0441c;
+	--hue-green: #2c7046; --hue-indigo: #374a7a; --hue-rasp: #a3306b; --hue-red: #9e2a2b; --hue-gold: #8a5f14;
+	--in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) { :root { --in-oklab: in oklab; } }
+@media (prefers-color-scheme: dark) {
+	:root {
+		--hue-blue: #7fb8e6; --hue-teal: #6fd0c4; --hue-violet: #b89be0; --hue-orange: #f0a26a;
+		--hue-green: #8fcf9b; --hue-indigo: #9fb0dd; --hue-rasp: #d98bb8; --hue-red: #e0857d; --hue-gold: #e6b26a;
+	}
+}
+
+/* top bar: school burgundy instead of grey */
+.topbar { background: linear-gradient(90deg var(--in-oklab), #7a1f20, #9e2a2b 60%, #8a3a1a); color: rgb(255 250 246 / 0.85); }
+.topbar a { color: #fffaf6; }
+.topbar a:hover { color: #ffd9a0; }
+@media (prefers-color-scheme: dark) { .topbar { background: linear-gradient(90deg var(--in-oklab), #3a1516, #4a1c1d 60%, #3d2414); } }
+
+/* primary buttons: a little depth */
+.btn--primary { background: linear-gradient(180deg var(--in-oklab), color-mix(in oklab, var(--c-accent), white 8%), var(--c-accent)); box-shadow: 0 1px 0 rgb(255 255 255 / 0.15) inset, 0 4px 12px color-mix(in oklab, var(--c-accent) 30%, transparent); }
+.btn--primary:hover { background: var(--c-accent-ink); }
+@media (prefers-color-scheme: dark) { .btn--primary { box-shadow: none; } }
+
+/* home intro: livelier wash with the school colours and a hint of the subject colours */
+.hero {
+	background:
+		radial-gradient(45% 70% at 100% 0%, rgb(226 160 60 / 0.28), transparent 70%),
+		radial-gradient(50% 80% at 0% 0%, rgb(158 42 43 / 0.16), transparent 70%),
+		radial-gradient(40% 60% at 55% 10%, rgb(31 95 153 / 0.08), transparent 70%);
+}
+@media (prefers-color-scheme: dark) {
+	.hero {
+		background:
+			radial-gradient(45% 70% at 100% 0%, rgb(226 182 92 / 0.16), transparent 70%),
+			radial-gradient(50% 80% at 0% 0%, rgb(224 133 125 / 0.16), transparent 70%),
+			radial-gradient(40% 60% at 55% 10%, rgb(127 184 230 / 0.08), transparent 70%);
+	}
+}
+.hero__eyebrow { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--c-accent-tint); }
+
+/* quick links: each tile has its own colour (matches the page it opens) */
+.quick li:nth-child(1) { --q: var(--hue-blue); }
+.quick li:nth-child(2) { --q: var(--hue-teal); }
+.quick li:nth-child(3) { --q: var(--hue-violet); }
+.quick li:nth-child(4) { --q: var(--hue-orange); }
+.quick li:nth-child(5) { --q: var(--hue-green); }
+.quick li:nth-child(6) { --q: var(--hue-indigo); }
+.quick a {
+	background: linear-gradient(150deg var(--in-oklab), color-mix(in oklab, var(--q, var(--c-accent)) 9%, var(--c-surface)), var(--c-surface) 70%);
+	border-top: 3px solid var(--q, var(--c-accent));
+}
+.quick a:hover { border-color: var(--q, var(--c-accent)); }
+.quick__icon { background: color-mix(in oklab, var(--q, var(--c-accent)) 14%, transparent); color: var(--q, var(--c-accent)); border-radius: 12px; }
+.quick a:hover .quick__label { color: var(--q, var(--c-accent)); }
+
+/* home news band: warm paper with a soft dot pattern instead of flat grey */
+.section--sunk {
+	--dot: color-mix(in oklab, var(--c-accent) 10%, transparent);
+	background:
+		radial-gradient(circle, var(--dot) 1.5px, transparent 2.5px) 0 0 / 24px 24px,
+		linear-gradient(180deg var(--in-oklab), var(--c-sunk), color-mix(in oklab, var(--c-gold-tint), var(--c-sunk)));
+}
+
+/* info cards: colour bar on top, icon in the same colour */
+.info-grid .card { border-top: 4px solid var(--card, var(--c-accent)); }
+.info-grid .card:nth-child(1) { --card: var(--hue-teal); }
+.info-grid .card:nth-child(2) { --card: var(--hue-violet); }
+.info-grid .card:nth-child(3) { --card: var(--hue-red); }
+.info-grid .card__title .icon { color: var(--card, var(--c-accent)); }
+
+/* footer: deep burgundy with a soft glow */
+.site-footer {
+	background:
+		radial-gradient(50% 80% at 100% 0%, rgb(226 160 60 / 0.12), transparent 70%),
+		linear-gradient(160deg var(--in-oklab), #3a1516, #231f1b 60%);
+}
+@media (prefers-color-scheme: dark) { .site-footer { background: radial-gradient(50% 80% at 100% 0%, rgb(226 160 60 / 0.08), transparent 70%), linear-gradient(160deg var(--in-oklab), #2a1212, #12100e 60%); } }
+
+/* forced colours: gradients disappear, keep borders visible */
+@media (forced-colors: active) { .quick a, .info-grid .card { border-color: CanvasText; } }
+.quick__icon { background: var(--q, var(--c-accent)); color: #fffaf6; box-shadow: 0 4px 10px color-mix(in oklab, var(--q, var(--c-accent)) 30%, transparent); }
+@media (prefers-color-scheme: dark) { .quick__icon { color: #1a1714; box-shadow: none; } }
