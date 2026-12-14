@@ -1757,3 +1757,13 @@ a:hover, .link-arrow:hover, a.meta__cat:hover, .prose .doc-read a:hover { color:
 .main-nav a:hover, .section-nav a:hover, .icon-btn:hover,
 .chip:hover, .pagination a.page-numbers:hover, .prose ul.link-grid a:hover, .prose .wp-block-file .wp-block-file__button:hover { background: var(--c-hover); }
 @media (max-width: 999px) { .section-nav a:hover { background: var(--c-hover); } }
+
+/* Tables breathe more (Serg 14 Dec 20:29: "presitno, prenabijeno"). Contact tables get the most room. */
+.prose .wp-block-table td, .prose .wp-block-table th { padding: 12px 16px; }
+.card .wp-block-table td, .card .wp-block-table th { padding-inline: 0 var(--s-3); } /* cards on home keep their own table look */
+.prose .wp-block-table.contact-table td { padding: 20px 24px; font-size: 16px; line-height: 24px; }
+@media (max-width: 559px) {
+	.prose .wp-block-table.contact-table td { padding: 0 20px; }
+	.prose .wp-block-table.contact-table td:first-child { padding-top: 16px; font-size: 14px; line-height: 20px; }
+	.prose .wp-block-table.contact-table td:last-child { padding-bottom: 12px; }
+}
