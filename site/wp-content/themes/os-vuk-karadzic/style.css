@@ -1192,3 +1192,8 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 /* sections are not a sequence: no 01 / 02 counters */
 .prose[data-sections] > h2::before, .section-nav a::before { content: none; display: none; }
 @media (min-width: 1000px) { .section-nav a { display: block; } }
+
+/* Page heads: one height on every page (the news page's, the tallest one), content centred vertically */
+.page-head { display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding-block: var(--s-6); }
+.page-head > .container { width: 100%; }
+@media (max-width: 559px) { .page-head { min-height: 307px; } }
