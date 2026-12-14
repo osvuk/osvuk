@@ -150,3 +150,59 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 .a-card textarea, .a-rte, .a-tools, .a-ctx, fieldset, .a-progress, .a-notice, .a-dialog, .a-card, .a-list li, .a-pages button { border-radius: 16px; }
 .a-list img, .a-list .a-ph, .a-images li { border-radius: 12px; }
 .a-tools .a-tool, .a-ctx .a-tool { border-radius: 999px; }
+
+/* ------------------------------------------------------------------ Same branding as the public site (Serg, 14 Dec)
+   Primary = the site's wine pill: label + 48 px cap; on hover the label becomes its own pill and the cap a pink circle,
+   the icon flies out top right and a new one slides in from bottom left. The cap icon says what the button does:
+   arrow = go (log in), plus = new, check = save/publish. Other buttons = the site's outline pill. Type: 16/16, weight 500. */
+:root {
+	--plus-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb3c1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); --plus-wine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23590d22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+	--check-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb3c1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); --check-wine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23590d22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+	--chev-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2330' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); --chev-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7eaef' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+.a-btn { font: 500 1rem/16px var(--font-sans); padding: 0 24px; min-height: 48px; border-radius: 999px; }
+.a-btn:not(.a-btn--primary):not(.a-btn--danger) { background: transparent; border: 1px solid var(--c-border-strong); color: var(--c-ink); }
+.a-btn:not(.a-btn--primary):not(.a-btn--danger):hover, .a-btn:not(.a-btn--primary):not(.a-btn--danger):focus-visible { border-color: var(--c-ink); }
+.a-list .a-btn { min-height: 40px; padding: 0 16px; font-size: .875rem; line-height: 20px; }
+
+.a-btn.a-btn--primary, .a-btn.a-btn--primary:hover, .a-btn.a-btn--primary:focus-visible {
+	position: relative; isolation: isolate; background: none; border: 0; box-shadow: none; color: #fff;
+	padding: 16px 48px 16px 24px; border-radius: 0;
+	--ico-a: var(--arrow-pink); --ico-b: var(--arrow-wine);
+	transition: padding var(--btn-t), opacity var(--btn-t);
+}
+.a-btn--plus { --ico-a: var(--plus-pink) !important; --ico-b: var(--plus-wine) !important; }
+.a-btn--check { --ico-a: var(--check-pink) !important; --ico-b: var(--check-wine) !important; }
+.a-btn.a-btn--primary::before {
+	content: "" / ""; position: absolute; z-index: -1; inset: 0 48px 0 0; background-color: var(--btn-base);
+	border-radius: 80px 0 0 80px; transition: border-radius var(--btn-t), box-shadow var(--btn-t);
+}
+.a-btn.a-btn--primary::after {
+	content: "" / ""; position: absolute; z-index: -1; top: calc(50% - 24px); right: 0; width: 48px; height: 48px;
+	border-radius: 0 80px 80px 0; background-color: var(--btn-base);
+	background-image: var(--ico-a), var(--ico-b); background-size: 24px 24px; background-repeat: no-repeat;
+	background-position: 12px 12px, -19px 43px;
+	transition: border-radius var(--btn-t), background-color var(--btn-t), background-position var(--btn-t);
+}
+.a-btn.a-btn--primary:not(:disabled):hover, .a-btn.a-btn--primary:focus-visible { padding-right: 72px; }
+.a-btn.a-btn--primary:not(:disabled):hover::before, .a-btn.a-btn--primary:focus-visible::before { border-radius: 80px; }
+.a-btn.a-btn--primary:not(:disabled):hover::after, .a-btn.a-btn--primary:focus-visible::after {
+	border-radius: 80px; background-color: var(--btn-pink); background-position: 54px -42px, 12px 12px; }
+.a-btn.a-btn--primary:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+@media (prefers-color-scheme: dark) {
+	.a-btn.a-btn--primary::before { box-shadow: inset 1px 0 0 rgb(255 179 193 / .28), inset 0 1px 0 rgb(255 179 193 / .28), inset 0 -1px 0 rgb(255 179 193 / .28); }
+	.a-btn.a-btn--primary:hover::before { box-shadow: inset 0 0 0 1px rgb(255 179 193 / .28); }
+}
+
+/* dropdowns: our own chevron, 20 px from the rounded edge, instead of the browser arrow squeezed into the corner */
+.a-card select {
+	-webkit-appearance: none; appearance: none; padding: 0 52px 0 20px;
+	background-image: var(--chev-ink); background-repeat: no-repeat; background-position: right 20px center; background-size: 20px 20px;
+}
+.a-card input:not([type=file]), .a-search { padding-inline: 20px; }
+@media (prefers-color-scheme: dark) {
+	.a-card select { background-image: var(--chev-white); }
+	.a-card input, .a-card select { color-scheme: dark; }
+}
+/* the date field's calendar icon gets the same 20 px inset */
+.a-card input[type=date]::-webkit-calendar-picker-indicator { margin-right: 0; }
