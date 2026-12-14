@@ -3,18 +3,5 @@
   "outputDirectory": "dist",
   "installCommand": "",
   "framework": null,
-  "trailingSlash": true,
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "osvuk.vercel.app"
-        }
-      ],
-      "destination": "https://www.osvukbac.rs/:path*",
-      "permanent": true
-    }
-  ]
+  "trailingSlash": true
 }
