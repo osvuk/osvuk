@@ -87,8 +87,20 @@ function pagination(base, page, total) {
 }
 
 // ---------- listing pages ----------
+// listing titles/descriptions: each list gets its own, so Google does not see /vesti/ and /category/vesti/ as the same page
+const LIST_META = {
+  '/vesti/': ['Све вести', 'Све вести и догађаји Основне школе „Вук Караџић“ у Бачу, од најновијих ка старијим.'],
+  '/category/vesti/': ['Вести и обавештења', 'Обавештења Основне школе „Вук Караџић“ у Бачу: упис, распореди, такмичења, уџбеници и друге вести.'],
+  '/category/dogadjanja/': ['Догађања', 'Приредбе, излети, акције, прославе и такмичења у Основној школи „Вук Караџић“ у Бачу.'],
+};
 function buildListing(base, list, templateFile) {
-  const tpl = read(path.join(SRC, templateFile));
+  let tpl = read(path.join(SRC, templateFile));
+  const [lt, ld] = LIST_META[base] || [];
+  if (lt) tpl = tpl.replace(/<title>[\s\S]*?(&#8211; ОШ[^<]*<\/title>)/, `<title>${lt} $1`)
+    .replace(/(<meta property="og:title" content=")[^"]*?( – [^"]*")/, `$1${lt}$2`);
+  if (ld) tpl = tpl.replace(/(<meta name="description" content=")[^"]*"/, `$1${ld}"`).replace(/(<meta property="og:description" content=")[^"]*"/, `$1${ld}"`);
+  // every list page names itself as the original (page 2 is its own page, not a copy of page 1)
+  if (!/rel="canonical"/.test(tpl)) tpl = tpl.replace('</head>', `<link rel="canonical" href="${SITE_URL}${base}" />\n</head>`);
   const total = Math.max(1, Math.ceil(list.length / PER_PAGE));
   for (let page = 1; page <= total; page++) {
     const items = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -231,9 +243,14 @@ posts.forEach((p, i) => {
     }
   };
   walk(OUT);
+  // last change: a post's own date
+  const lastmod = Object.fromEntries(posts.map(p => [`/${p.slug}/`, p.date.slice(0, 10)]));
+  // pages and lists: the day of this build (the site is rebuilt on every change)
+  const today = new Date().toISOString().slice(0, 10);
+  for (const u of urls) if (!lastmod[u]) lastmod[u] = today;
   const list = [...urls].sort((a, b) => (a !== '/') - (b !== '/') || a.split('/').length - b.split('/').length || a.localeCompare(b));
   write(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    list.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>\n`).join('') + '</urlset>\n');
+    list.map(u => { const m = lastmod[u]; return `  <url><loc>${SITE_URL}${u}</loc>${m ? `<lastmod>${m}</lastmod>` : ''}</url>\n`; }).join('') + '</urlset>\n');
 }
 
 // ---------- footer: the admin edits it on the home page, every page gets the same ----------
