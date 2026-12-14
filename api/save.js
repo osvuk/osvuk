@@ -1,6 +1,6 @@
 import { route, send, commit, readFile, fail, SLUG_RE, UPLOAD_RE } from './_lib.js';
 
-const CATS = { vesti: 'Вести', dogadjanja: 'Догађања' };
+const CATS = { vesti: 'Вести', dogadjanja: 'Догађаји' };
 const str = (v, max) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, max);
 // files from the old WordPress site: may be kept in a post, never deleted from here
 const LEGACY_RE = /^\/wp-content\/uploads\/\d{4}\/\d{2}\/[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp|gif|pdf|docx?|xlsx?|pptx?)$/i;

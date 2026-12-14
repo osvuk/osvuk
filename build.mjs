@@ -7,7 +7,7 @@ import path from 'node:path';
 const SRC = 'site', OUT = 'dist', POSTS = 'content/posts';
 const SITE_URL = 'https://www.osvukbac.rs';
 const PER_PAGE = 12;
-const CATEGORIES = { vesti: 'Вести', dogadjanja: 'Догађања' };
+const CATEGORIES = { vesti: 'Вести', dogadjanja: 'Догађаји' };
 const MONTHS = ['јануар', 'фебруар', 'март', 'април', 'мај', 'јун', 'јул', 'август', 'септембар', 'октобар', 'новембар', 'децембар'];
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -91,7 +91,7 @@ function pagination(base, page, total) {
 const LIST_META = {
   '/vesti/': ['Све вести', 'Све вести и догађаји Основне школе „Вук Караџић“ у Бачу, од најновијих ка старијим.'],
   '/category/vesti/': ['Вести и обавештења', 'Обавештења Основне школе „Вук Караџић“ у Бачу: упис, распореди, такмичења, уџбеници и друге вести.'],
-  '/category/dogadjanja/': ['Догађања', 'Приредбе, излети, акције, прославе и такмичења у Основној школи „Вук Караџић“ у Бачу.'],
+  '/category/dogadjanja/': ['Догађаји', 'Приредбе, излети, акције, прославе и такмичења у Основној школи „Вук Караџић“ у Бачу.'],
 };
 function buildListing(base, list, templateFile) {
   let tpl = read(path.join(SRC, templateFile));
