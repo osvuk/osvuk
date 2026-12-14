@@ -1049,3 +1049,26 @@ body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/asse
 	.quick__banner::after, .info-grid .card__title::after, .page-head::after, .placeholder-img::after, .news-feature--text::after { display: none; }
 	.quick__banner, .info-grid .card__title { border-bottom: 1px solid CanvasText; }
 }
+
+/* ------------------------------------------------------------------ Quick tiles: calm hover (Serg, 14 Dec) */
+/* No lift, no shadow jump. One 1px outline all the way round, same width at rest and on hover,
+   so nothing gets cut at the rounded corners; on hover only its colour changes. A small arrow at the bottom shows it is a link. */
+.quick a, .quick a:hover {
+	transform: none; box-shadow: var(--sh-sm);
+	border: 1px solid var(--c-border);
+	transition: border-color .15s var(--ease-out);
+}
+.quick a:hover, .quick a:focus-visible { border-color: var(--qb); }
+@media (prefers-color-scheme: dark) { .quick a:hover, .quick a:focus-visible { border-color: var(--q); } }
+.quick a:hover .quick__label { text-decoration: none; }
+.quick__body { display: flex; align-items: flex-end; gap: var(--s-3); }
+.quick__desc { flex: 1; }
+.quick__arrow { display: flex; margin-left: auto; color: var(--c-muted); transition: color .15s var(--ease-out); }
+.quick__arrow .icon { width: 18px; height: 18px; }
+.quick a:hover .quick__arrow, .quick a:focus-visible .quick__arrow { color: var(--qb); }
+@media (prefers-color-scheme: dark) { .quick a:hover .quick__arrow, .quick a:focus-visible .quick__arrow { color: var(--q); } }
+@media (max-width: 767px) {
+	.quick__body { min-height: 34px; padding: 0 var(--s-3) var(--s-2); justify-content: flex-end; }
+	.quick__arrow .icon { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { .quick__arrow { transition: color .15s var(--ease-out); } }
