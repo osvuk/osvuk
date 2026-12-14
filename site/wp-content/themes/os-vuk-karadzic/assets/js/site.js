@@ -144,6 +144,66 @@
 		});
 	}
 
+	// ---------- Motion (Serg, 14 Dec): a soft fade as things scroll in, and drawings that draw themselves once ----------
+	var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (!still && 'IntersectionObserver' in window) {
+		// 1. Fade-in: only blocks that start BELOW the screen; what you see on arrival is never hidden.
+		//    It uses an animation, not a transition, so the cards keep their own smooth hover transitions.
+		var fadeSel = '.section__head, .quick li, .news-feature, .news-list li, .info-grid .card, .cards > li, .post-nav, .article__aside, ' +
+			'.page-body .prose > h2, .page-body .prose > figure, .page-body .prose > .wp-block-table, .page-body .prose > details, .page-body .prose > .wp-block-file';
+		var fadeIo = new IntersectionObserver(function (entries) {
+			var n = 0;
+			entries.forEach(function (e) {
+				if (!e.isIntersecting) return;
+				var el = e.target;
+				el.style.animationDelay = Math.min(n++ * 70, 280) + 'ms'; // things arriving together follow each other a little
+				el.classList.add('rv-in');
+				el.addEventListener('animationend', function done() {
+					el.classList.remove('rv', 'rv-in'); el.style.animationDelay = ''; el.removeEventListener('animationend', done);
+				});
+				fadeIo.unobserve(el);
+			});
+		}, { rootMargin: '0px 0px -8% 0px' });
+		[].forEach.call(document.querySelectorAll(fadeSel), function (el) {
+			if (el.getBoundingClientRect().top < window.innerHeight) return;
+			el.classList.add('rv');
+			fadeIo.observe(el);
+		});
+
+		// 2. Drawings: when a drawing comes into view it switches to its "draw" copy (assets/illus/draw/), whose lines
+		//    draw themselves. Each gets its own copy (?r=n), so it plays once, when it arrives, and never again until reload.
+		//    Until then the CSS keeps it hidden (see "Drawings draw themselves" in style.css).
+		var drawn = 0;
+		var drawSel = [
+			['.quick__banner', 'after', '--art', '--dr-quick'],
+			['.info-grid .card__title', 'after', '--art', '--dr-card'],
+			['.news-feature--text', 'after', '--art', '--dr-feat'],
+			['.page-head', 'after', '--pg-art', '--dr-head'],
+			['.placeholder-img', 'after', '--ph-art', '--dr-ph'],
+			['.section', 'before', '--deco', '--dr-sec-b'],
+			['.section', 'after', '--deco', '--dr-sec-a'],
+			['.page-body', 'before', '--deco', '--dr-pb-b'],
+			['.prose[data-sections] > h2:not(:first-child)', 'after', '--deco', '--dr-h2']
+		];
+		var drawIo = new IntersectionObserver(function (entries) {
+			entries.forEach(function (e) {
+				if (!e.isIntersecting) return;
+				(e.target._draw || []).forEach(function (d) { e.target.style.setProperty(d[0], 'url("' + d[1] + '?r=' + (++drawn) + '")'); });
+				drawIo.unobserve(e.target);
+			});
+		}, { rootMargin: '0px 0px -10% 0px' });
+		drawSel.forEach(function (t) {
+			[].forEach.call(document.querySelectorAll(t[0]), function (el) {
+				var v = getComputedStyle(el, '::' + t[1]).getPropertyValue(t[2]);
+				var m = v && v.match(/url\(\s*["']?([^"')]+\/illus\/)([a-z0-9-]+\.svg)/);
+				if (!m) return;
+				(el._draw = el._draw || []).push([t[3], m[1] + 'draw/' + m[2]]);
+				drawIo.observe(el);
+			});
+		});
+		document.documentElement.classList.add('draws');
+	}
+
 	// A link to a section inside a closed <details> opens it
 	function openTarget() {
 		if (!location.hash) return;

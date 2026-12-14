@@ -218,6 +218,45 @@ def place(name, x, y, size, rot=0, sw=2.0):
     out += f'<g fill="none" stroke="#000" stroke-width="{w:.3f}" stroke-linecap="round" stroke-linejoin="round">{strokes}</g></g>'
     return out
 
+
+# ---------------------------------------------------------------- "draw" copies (assets/illus/draw/*.svg)
+# Same picture, but it draws itself once: every line runs from start to end (stroke-dashoffset with pathLength=1),
+# one after another in quick succession, then the soft fills fade in. The site swaps a drawing to its draw copy when it
+# scrolls into view, so it plays once per page load. Animations inside an SVG used as a CSS mask run in all browsers.
+import xml.etree.ElementTree as ET
+ET.register_namespace('', 'http://www.w3.org/2000/svg')
+NS = '{http://www.w3.org/2000/svg}'
+EASE = 'cubic-bezier(0.45,0,0.55,1)'
+def animate(svg):
+    root = ET.fromstring(svg)
+    strokes, fills = [], []
+    def walk(el, stroked):
+        st = el.get('stroke')
+        if st is not None: stroked = st != 'none'
+        tag = el.tag.replace(NS, '')
+        if tag in ('path', 'circle', 'rect', 'ellipse', 'line', 'polyline', 'polygon'):
+            (strokes if stroked else fills).append(el)
+        for c in el: walk(c, stroked)
+    walk(root, False)
+    n = len(strokes)
+    step = min(0.06, 0.9 / max(n, 1))
+    for i, el in enumerate(strokes):
+        el.set('pathLength', '1'); el.set('class', 'd'); el.set('style', f'animation-delay:{0.1 + i * step:.2f}s')
+    end = 0.1 + n * step + 0.5
+    for el in fills:
+        big = el.tag.endswith('circle') and float(el.get('r', 0)) > 20  # the soft circle behind the art comes first
+        el.set('class', 'f'); el.set('style', f'animation-delay:{0 if big else end:.2f}s')
+    style = ET.Element(NS + 'style')
+    style.text = (f'.d{{stroke-dasharray:1 1.02;stroke-dashoffset:1.01;animation:d 1.1s {EASE} both}}'
+                  f'.f{{opacity:0;animation:f .7s {EASE} both}}'
+                  '@keyframes d{to{stroke-dashoffset:0}}@keyframes f{to{opacity:1}}')
+    root.insert(0, style)
+    return ET.tostring(root, encoding='unicode')
+def save(fname, svg):
+    open(os.path.join(OUT, fname + '.svg'), 'w').write(svg)
+    os.makedirs(os.path.join(OUT, 'draw'), exist_ok=True)
+    open(os.path.join(OUT, 'draw', fname + '.svg'), 'w').write(animate(svg))
+
 def scene(fname, vb, items, deco=(), sw=2.0):
     W, H = vb
     items = [(n, min(x, W - s - 3), max(min(y, H - s + 2), -2), s, *r) for (n, x, y, s, *r) in items]
@@ -225,7 +264,7 @@ def scene(fname, vb, items, deco=(), sw=2.0):
     d = ''.join(deco)
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">'
            f'<g fill="none" stroke="#000" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">{d}</g>{body}</svg>')
-    open(os.path.join(OUT, fname + '.svg'), 'w').write(svg)
+    save(fname, svg)
 
 # ---------------------------------------------------------------- card banners (200 x 120, art sits on the right, may bleed off)
 B = (200, 120)
@@ -283,5 +322,5 @@ print('ok', len(os.listdir(OUT)))
 for n in ['book_open', 'pencil', 'ruler', 'setsquare', 'calculator', 'clock', 'globe', 'palette', 'notes', 'ball',
           'plane', 'apple', 'atom', 'sparkle', 'star', 'bulb', 'leaf', 'flask', 'cap', 'microscope']:
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 52 52">{place(n, 0, 0, 48, 0, sw=2.0)}</svg>'
-    open(os.path.join(OUT, 'o-' + n.replace('_', '-') + '.svg'), 'w').write(svg)
+    save('o-' + n.replace('_', '-'), svg)
 print('objects ok')

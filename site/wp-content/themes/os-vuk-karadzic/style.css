@@ -1003,13 +1003,13 @@ body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/asse
 }
 
 /* news without a photo: a small drawing in a soft tint; the colour changes along the list */
-.placeholder-img { position: relative; background: color-mix(in oklab, var(--ph, var(--hue-red)) 12%, var(--c-surface)); }
+.placeholder-img { --ph-art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest-mala.svg); position: relative; background: color-mix(in oklab, var(--ph, var(--hue-red)) 12%, var(--c-surface)); }
 .placeholder-img .icon { display: none; }
 .placeholder-img::after {
 	content: "" / ""; position: absolute; inset: 8%;
 	background: var(--ph, var(--hue-red));
-	-webkit-mask: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest-mala.svg) center / contain no-repeat;
-	mask: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest-mala.svg) center / contain no-repeat;
+	-webkit-mask: var(--ph-art) center / contain no-repeat;
+	mask: var(--ph-art) center / contain no-repeat;
 }
 .cards > :nth-child(4n+1), .news-list li:nth-child(4n+1) { --ph: var(--hue-blue); }
 .cards > :nth-child(4n+2), .news-list li:nth-child(4n+2) { --ph: var(--hue-teal); }
@@ -1616,3 +1616,38 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
    Now the line is always there but transparent, and opening only fades its colour in. */
 .prose .wp-block-details summary { border-bottom: 1px solid transparent; }
 .prose .wp-block-details[open] summary { border-bottom-color: var(--c-border); }
+
+/* ------------------------------------------------------------------ Motion (Serg, 14 Dec): gentle, nothing "wow"
+   1. Blocks below the screen fade in (and rise 16 px) once as you scroll to them. site.js adds .rv / .rv-in;
+      it is an animation, not a transition, so the cards keep their own hover transitions. */
+@keyframes rv-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.rv { opacity: 0; }
+.rv.rv-in { animation: rv-in 0.7s cubic-bezier(0.45, 0, 0.55, 1) both; }
+/* part titles only fade: a transform would make the title the anchor of its margin drawing and make it jump */
+@keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+.prose > h2.rv-in { animation-name: rv-fade; }
+
+/* 2. Drawings draw themselves once, when they come into view. Until site.js hands a drawing its "draw" copy
+      (assets/illus/draw/*.svg, made by tools/illus.py) it stays hidden, so it never shows finished and then redraws.
+      Only with JavaScript on and motion allowed; otherwise the plain drawings show as before. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.quick__banner::after { -webkit-mask-image: var(--dr-quick, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-quick, linear-gradient(transparent, transparent)) !important; }
+	.info-grid .card__title::after { -webkit-mask-image: var(--dr-card, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-card, linear-gradient(transparent, transparent)) !important; }
+	.news-feature--text::after { -webkit-mask-image: var(--dr-feat, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-feat, linear-gradient(transparent, transparent)) !important; }
+	.page-head::after { -webkit-mask-image: var(--dr-head, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-head, linear-gradient(transparent, transparent)) !important; }
+	.placeholder-img::after { -webkit-mask-image: var(--dr-ph, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-ph, linear-gradient(transparent, transparent)) !important; }
+	.section::before { -webkit-mask-image: var(--dr-sec-b, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-sec-b, linear-gradient(transparent, transparent)) !important; }
+	.section::after { -webkit-mask-image: var(--dr-sec-a, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-sec-a, linear-gradient(transparent, transparent)) !important; }
+	.page-body::before { -webkit-mask-image: var(--dr-pb-b, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-pb-b, linear-gradient(transparent, transparent)) !important; }
+	.prose[data-sections] > h2:not(:first-child)::after { -webkit-mask-image: var(--dr-h2, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-h2, linear-gradient(transparent, transparent)) !important; }
+}
+
+/* 3. Moving between pages: the browser cross-fades the old page into the new one (Chrome, Edge, Safari 18.2+;
+      other browsers just open the page as before). The header is its own layer, so it stays put while the content fades. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+::view-transition-group(site-header) { animation-duration: 0.35s; }
+@media (prefers-reduced-motion: reduce) {
+	@view-transition { navigation: none; }
+}
