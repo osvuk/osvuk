@@ -258,6 +258,8 @@ posts.forEach((p, i) => {
   const home = read(path.join(OUT, 'index.html'));
   const contact = (home.match(/<ul class="footer-contact"[^>]*>([\s\S]*?)<\/ul>/) || [])[1];
   const address = (home.match(/<p data-edit="footer-address">([\s\S]*?)<\/p>/) || [])[1];
+  const LINKS_RE = /(<ul id="menu-%d0%bf%d0%be%d0%b4[^"]*" class="menu"[^>]*>)([\s\S]*?)(<\/ul>)/;
+  const links = (home.match(LINKS_RE) || [])[2];
   let n = 0;
   const walk = d => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -268,6 +270,11 @@ posts.forEach((p, i) => {
       let html = before;
       if (contact !== undefined) html = html.replace(/(<ul class="footer-contact"[^>]*>)[\s\S]*?(<\/ul>)/, (m, a, z) => a + contact + z);
       if (address !== undefined) html = html.replace(/(<div class="footer-brand">[\s\S]*?<\/strong>\s*<p)[^>]*>[\s\S]*?(<\/p>)/, (m, a, z) => a + '>' + address + z);
+      if (links !== undefined) {
+        // the footer links come from the home page (the admin edits them there); the link to this page is marked as current
+        const url = '/' + path.relative(OUT, path.dirname(p)).split(path.sep).join('/') + '/';
+        html = html.replace(LINKS_RE, (m, a, x, z) => a + links.replace(`<a href="${url}">`, `<a href="${url}" aria-current="page">`) + z);
+      }
       if (html !== before) { fs.writeFileSync(p, html); n++; }
     }
   };

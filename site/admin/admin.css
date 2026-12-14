@@ -244,3 +244,10 @@ a, button, .a-btn, .a-icon, .a-tool, .a-tab, input, select, textarea, summary {
 .a-tabs button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink-2); }
 .a-tabs button:hover { background: var(--c-hover); color: var(--c-ink); }
 .a-tabs button[aria-current="page"], .a-tabs button[aria-current="page"]:hover { background: var(--brand); color: #fff; border-bottom-color: transparent; }
+
+/* Link groups on the home page (top buttons, quick tiles, footer links): one card per link */
+.a-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.a-linkrow { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--c-border); border-radius: 16px; background: var(--c-surface); }
+.a-linkrow__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.a-linkrow label[hidden] { display: none; }
+.a-warn { margin: 0; color: var(--c-ink); background: var(--c-accent-tint); padding: 8px 12px; border-radius: 16px; }

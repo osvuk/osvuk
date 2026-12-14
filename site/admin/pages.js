@@ -26,8 +26,18 @@
 		{ id: 'footer-contact', label: 'Подножје: контакти (исто на свим страницама)' },
 		{ id: 'footer-address', label: 'Подножје: адреса (исто на свим страницама)', text: true }
 	];
+	// link groups on the home page: the school changes text and where each link goes by picking from a list
+	var LINK_GROUPS = [
+		{ id: 'hero-buttons', label: 'Дугмад на врху', hint: 'Два дугмета испод уводне реченице. Прво је наранџасто, друго је оквир.', min: 2, max: 2, after: 'hero-lead' },
+		{ id: 'quick', label: 'Плочице „Брзо до информација“', hint: 'Свака плочица има наслов, кратак опис, сличицу и место на које води. Може их бити од 1 до 9.', min: 1, max: 9, desc: true, look: true, after: 'hero-facts' },
+		{ id: 'footer-links', label: 'Подножје: брзи линкови (исто на свим страницама)', hint: 'Линкови у подножју сваке странице. Линк на други сајт (нпр. Фејсбук) се отвара у новом прозору.', min: 0, max: 12, after: 'kontakt-kartica' }
+	];
+	var LOOKS = [
+		['raspored', 'Сат (плава)'], ['zvono', 'Звоно (тиркизна)'], ['kalendar', 'Календар (љубичаста)'], ['upis', 'Оловка (наранџаста)'],
+		['uzina', 'Јабука (зелена)'], ['dokumenta', 'Документ (индиго)'], ['vest', 'Новине (малина)'], ['kontakt', 'Коверат (црвена)'], ['projekti', 'Звезда (златна)']
+	];
 	var FULL = 1600, MAX_DOC = 3 * 1024 * 1024;
-	var S = { page: null, sha: '', parts: [], lead: null, regions: {}, edit: null, pending: [], busy: false, snapshot: '', sel: null, range: null };
+	var S = { page: null, sha: '', parts: [], lead: null, regions: {}, links: {}, targets: null, linkEdit: null, edit: null, pending: [], busy: false, snapshot: '', sel: null, range: null };
 	var V = { pages: $('#view-pages'), page: $('#view-page'), section: $('#view-section') };
 	var ed = $('#rte-wrap'), form = $('#section-form');
 
@@ -64,6 +74,16 @@
 				var el = doc.querySelector('[data-edit="' + g.id + '"]');
 				if (el) S.regions[g.id] = { tag: el.tagName.toLowerCase(), cls: el.getAttribute('class') || '', html: el.innerHTML };
 			});
+			S.links = {};
+			var text = function (el) { if (!el) return ''; var c = el.cloneNode(true); $$('.sr-only, svg', c).forEach(function (x) { x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
+			LINK_GROUPS.forEach(function (g) {
+				var box = doc.querySelector('[data-edit="' + g.id + '"]');
+				if (!box) return;
+				if (g.id === 'quick') S.links[g.id] = $$('li', box).map(function (li) {
+					var a = $('a', li); return { label: text($('.quick__label', li)), desc: text($('.quick__desc', li)), href: a ? a.getAttribute('href') : '/', look: li.getAttribute('data-look') || 'raspored' };
+				});
+				else S.links[g.id] = $$('a', box).map(function (a) { return { label: text(a), href: a.getAttribute('href') }; });
+			});
 		} else {
 			var lead = doc.querySelector('.page-head__lead');
 			S.lead = lead ? lead.textContent.trim() : null;
@@ -82,8 +102,12 @@
 		var rows = [];
 		if (S.page.slug === 'pocetna') {
 			REGIONS.forEach(function (g) {
-				if (!S.regions[g.id]) return;
-				rows.push('<li><span><strong>' + esc(g.label) + '</strong><small>' + esc(preview(S.regions[g.id].html)) + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-region="' + g.id + '">Измени</button></span></li>');
+				if (S.regions[g.id]) rows.push('<li><span><strong>' + esc(g.label) + '</strong><small>' + esc(preview(S.regions[g.id].html)) + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-region="' + g.id + '">Измени</button></span></li>');
+				LINK_GROUPS.forEach(function (l) {
+					if (l.after !== g.id || !S.links[l.id]) return;
+					var sum = S.links[l.id].map(function (x) { return x.label; }).join(' · ') || '(нема линкова)';
+					rows.push('<li><span><strong>' + esc(l.label) + '</strong><small>' + esc(sum) + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-links="' + l.id + '">Измени</button></span></li>');
+				});
 			});
 		} else {
 			if (S.lead !== null) rows.push('<li><span><strong>Реченица испод наслова</strong><small>' + esc(S.lead) + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-lead>Измени</button></span></li>');
@@ -113,6 +137,7 @@
 		var b = e.target.closest('button'); if (!b || S.busy) return;
 		if (b.hasAttribute('data-part')) editPart(+b.getAttribute('data-part'));
 		else if (b.hasAttribute('data-region')) editRegion(b.getAttribute('data-region'));
+		else if (b.hasAttribute('data-links')) openLinks(b.getAttribute('data-links'));
 		else if (b.hasAttribute('data-lead')) editLead();
 		else if (b.hasAttribute('data-up') || b.hasAttribute('data-down')) move(+(b.getAttribute('data-up') || b.getAttribute('data-down')), b.hasAttribute('data-up') ? -1 : 1);
 		else if (b.hasAttribute('data-del-part')) {
@@ -151,6 +176,147 @@
 			return r;
 		}).catch(function (x) { S.busy = false; msg($('#page-progress'), ''); throw x; });
 	}
+
+	// ---------- link groups (top buttons, quick tiles, footer links) ----------
+	// Where a link goes is picked from a list of pages and their parts, so nobody has to type addresses.
+	var lform = $('#links-form'), OTHER = '__other';
+	function loadTargets() {
+		var list = [{ group: 'Странице', items: [['/', 'Почетна'], ['/vesti/', 'Све вести'], ['/category/vesti/', 'Вести и обавештења'], ['/category/dogadjanja/', 'Догађаји']] }];
+		var pages = PAGES.filter(function (p) { return p.slug !== 'pocetna'; });
+		return Promise.all(pages.map(function (p) {
+			return A.api('page?slug=' + p.slug).then(function (r) {
+				var doc = new DOMParser().parseFromString(r.html, 'text/html');
+				var items = [[p.url, p.title + ' (почетак странице)']];
+				$$('.prose[data-sections] > h2[id]', doc).forEach(function (h) { items.push([p.url + '#' + h.id, p.title + ' → ' + h.textContent.trim()]); });
+				return { group: p.title, items: items };
+			}).catch(function () { return { group: p.title, items: [[p.url, p.title]] }; });
+		})).then(function (groups) { S.targets = list.concat(groups); return S.targets; });
+	}
+	// same rule as the build (build.mjs, "links heal themselves"): the part whose title matches the link text
+	function matchPart(page, label) {
+		var GENERIC = ['распо', 'школс', 'школа', 'прво', 'први'];
+		var stems = function (t) { return t.toLowerCase().split(/[^0-9a-zа-шђјљњћџčćšžđ]+/i).filter(function (w) { return w.length > 2; }).map(function (w) { return w.slice(0, 5); }); };
+		var want = stems(label).filter(function (w) { return GENERIC.indexOf(w) < 0; });
+		var total = want.reduce(function (t, w, i) { return t + (i ? 1 : 2); }, 0), best = null, bestScore = 0, tie = false;
+		S.targets.forEach(function (g) { g.items.forEach(function (it) {
+			if (it[0].split('#')[0] !== page || it[0].indexOf('#') < 0) return;
+			var have = stems(it[1].split(' → ')[1] || '');
+			var hit = want.reduce(function (t, w, i) { return t + (have.indexOf(w) >= 0 ? (i ? 1 : 2) : 0); }, 0), sc = total ? hit / total : 0;
+			if (hit && sc > bestScore) { best = it; bestScore = sc; tie = false; } else if (hit && sc === bestScore) tie = true;
+		}); });
+		return best && bestScore >= 0.5 && !tie ? best : null;
+	}
+	function known(href) { return S.targets.some(function (g) { return g.items.some(function (i) { return i[0] === href; }); }); }
+	function targetSelect(href) {
+		var html = S.targets.map(function (g) {
+			return '<optgroup label="' + esc(g.group) + '">' + g.items.map(function (i) { return '<option value="' + esc(i[0]) + '"' + (i[0] === href ? ' selected' : '') + '>' + esc(i[1]) + '</option>'; }).join('') + '</optgroup>';
+		}).join('');
+		return html + '<option value="' + OTHER + '"' + (known(href) ? '' : ' selected') + '>Други сајт или адреса (нпр. Фејсбук)…</option>';
+	}
+	function openLinks(id) {
+		var g = LINK_GROUPS.filter(function (x) { return x.id === id; })[0];
+		S.linkEdit = { g: g, items: S.links[id].map(function (x) { return Object.assign({}, x); }) };
+		A.show('links');
+		$('#links-h1').textContent = g.label;
+		$('#links-hint').textContent = g.hint;
+		msg($('.a-error', lform)); msg($('.a-progress', lform), 'Учитавам списак страница…');
+		$('#links-list').innerHTML = ''; $('#links-add').hidden = true;
+		loadTargets().then(function () {
+			msg($('.a-progress', lform));
+			// a link to a part that no longer exists points to the top of its page
+			S.linkEdit.items.forEach(function (it) {
+				if (known(it.href) || !/^\//.test(it.href)) return;
+				var page = it.href.split('#')[0];
+				if (!known(page)) return;
+				var m = matchPart(page, it.label);
+				it.href = m ? m[0] : page;
+				it.note = 'Део на који је овај линк водио више не постоји' + (m ? ', па сада води на „' + m[1].split(' → ')[1] + '“.' : ', па сада води на почетак странице.') + ' Проверите да ли је то у реду.';
+			});
+			renderLinks();
+			S.linkEdit.snapshot = JSON.stringify(readLinks(true));
+		});
+	}
+	function renderLinks() {
+		var g = S.linkEdit.g, items = S.linkEdit.items, n = items.length;
+		$('#links-list').innerHTML = items.map(function (it, i) {
+			var other = !known(it.href);
+			return '<li class="a-linkrow" data-i="' + i + '">' +
+				'<div class="a-linkrow__head"><strong>' + (g.id === 'hero-buttons' ? (i ? 'Друго дугме' : 'Прво дугме') : g.id === 'quick' ? 'Плочица ' + (i + 1) : 'Линк ' + (i + 1)) + '</strong>' +
+				(g.min === g.max ? '' : '<span class="a-part-btns">' +
+					'<button class="a-icon" type="button" data-lup="' + i + '" aria-label="Помери горе"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+					'<button class="a-icon" type="button" data-ldown="' + i + '" aria-label="Помери доле"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+					'<button class="a-icon a-icon--danger" type="button" data-ldel="' + i + '" aria-label="Обриши"' + (n <= g.min ? ' disabled' : '') + '>×</button></span>') + '</div>' +
+				'<label>' + (g.id === 'quick' ? 'Наслов' : 'Текст') + '<input name="label" maxlength="60" value="' + esc(it.label) + '"></label>' +
+				(g.desc ? '<label>Кратак опис<input name="desc" maxlength="120" value="' + esc(it.desc || '') + '"></label>' : '') +
+				'<label>Води на<select name="target">' + targetSelect(it.href) + '</select></label>' +
+				'<label class="a-other"' + (other ? '' : ' hidden') + '>Адреса (почиње са https://)<input name="url" inputmode="url" placeholder="https://www.facebook.com/…" value="' + (other ? esc(it.href) : '') + '"></label>' +
+				(it.note ? '<p class="a-hint a-warn">' + esc(it.note) + '</p>' : '') +
+				(g.look ? '<label>Сличица и боја<select name="look">' + LOOKS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === it.look ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' : '') +
+				'</li>';
+		}).join('');
+		$('#links-add').hidden = n >= g.max;
+		$('#links-add').textContent = g.id === 'quick' ? '+ Нова плочица' : '+ Нови линк';
+	}
+	function readLinks(raw) {
+		return $$('.a-linkrow', lform).map(function (li) {
+			var t = $('[name=target]', li).value, o = { label: $('[name=label]', li).value.trim(), href: t === OTHER ? $('[name=url]', li).value.trim() : t };
+			if ($('[name=desc]', li)) o.desc = $('[name=desc]', li).value.trim();
+			if ($('[name=look]', li)) o.look = $('[name=look]', li).value;
+			if (!raw && o.href && t === OTHER && !/^(https?:|mailto:|tel:|\/)/i.test(o.href)) o.href = 'https://' + o.href;
+			return o;
+		});
+	}
+	function syncLinks() { S.linkEdit.items = readLinks(true).map(function (o, i) { o.note = S.linkEdit.items[i] && S.linkEdit.items[i].note; return o; }); }
+	A.dirtyChecks.push(function () { return !$('#view-links').hidden && S.linkEdit && S.linkEdit.snapshot && JSON.stringify(readLinks(true)) !== S.linkEdit.snapshot; });
+	lform.addEventListener('change', function (e) {
+		if (e.target.name !== 'target') return;
+		var li = e.target.closest('.a-linkrow'), box = $('.a-other', li);
+		box.hidden = e.target.value !== OTHER;
+		if (!box.hidden) $('[name=url]', li).focus();
+	});
+	lform.addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b || S.busy) return;
+		var i;
+		if (b.hasAttribute('data-lup') || b.hasAttribute('data-ldown')) {
+			syncLinks(); i = +(b.getAttribute('data-lup') || b.getAttribute('data-ldown'));
+			var j = i + (b.hasAttribute('data-lup') ? -1 : 1), it = S.linkEdit.items;
+			if (!it[j]) return; var t = it[i]; it[i] = it[j]; it[j] = t; renderLinks();
+		} else if (b.hasAttribute('data-ldel')) {
+			syncLinks(); S.linkEdit.items.splice(+b.getAttribute('data-ldel'), 1); renderLinks();
+		}
+	});
+	$('#links-add').addEventListener('click', function () {
+		syncLinks();
+		S.linkEdit.items.push({ label: '', desc: '', href: '/', look: LOOKS[S.linkEdit.items.length % LOOKS.length][0] });
+		renderLinks();
+		var rows = $$('.a-linkrow', lform); $('[name=label]', rows[rows.length - 1]).focus();
+	});
+	function leaveLinks() {
+		if (S.busy) return;
+		if (S.linkEdit.snapshot && JSON.stringify(readLinks(true)) !== S.linkEdit.snapshot && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return;
+		A.show('page');
+	}
+	$('#links-back').addEventListener('click', leaveLinks);
+	$('#links-cancel').addEventListener('click', leaveLinks);
+	lform.addEventListener('submit', function (e) {
+		e.preventDefault();
+		if (S.busy || !S.targets) return;
+		var err = $('.a-error', lform); msg(err);
+		var items = readLinks(), rows = $$('.a-linkrow', lform);
+		for (var i = 0; i < items.length; i++) {
+			if (!items[i].label) { msg(err, 'Упишите текст за ' + (i + 1) + '. ставку.'); $('[name=label]', rows[i]).focus(); return; }
+			if (!/^(https?:\/\/[^\s]+\.[^\s]+|mailto:\S+|tel:\S+|\/\S*)$/i.test(items[i].href)) { msg(err, 'Адреса у ' + (i + 1) + '. ставци није исправна. Пример: https://www.facebook.com/…'); $('[name=url]', rows[i]).focus(); return; }
+		}
+		var body = { links: {} }; body.links[S.linkEdit.g.id] = items;
+		S.busy = true; $$('button, input, select', lform).forEach(function (el) { el.disabled = true; }); msg($('.a-progress', lform), 'Чувам…');
+		var done = function () { S.busy = false; $$('button, input, select', lform).forEach(function (el) { el.disabled = false; }); msg($('.a-progress', lform)); };
+		savePage(body, 'Линкови су сачувани.').then(done).catch(function (x) {
+			done(); A.show('links');
+			if (/међувремену/.test(x.message)) {
+				A.api('page?slug=' + S.page.slug).then(function (r) { var keep = readLinks(true); load(r); A.show('links'); S.linkEdit.items = keep; renderLinks(); msg(err, 'Неко је у међувремену мењао почетну страницу. Учитао сам најновију верзију; ваше измене су и даље ту. Кликните „Сачувај“ поново.'); });
+			} else msg(err, x.message);
+		});
+	});
 
 	// ---------- editor view ----------
 	function openEditor(opts) {

@@ -1,5 +1,6 @@
 import { route, send, commit, readFileMeta, blobSha, fail, UPLOAD_RE } from './_lib.js';
 import { sanitize, splitPage, elementAt, escText } from './_html.js';
+import { applyLinks } from './_links.js';
 
 // Pages the school can edit. Home has fixed regions (data-edit="…"); the others have a lead and sections.
 const PAGES = {
@@ -11,11 +12,12 @@ const PAGES = {
   dokumenta: { file: 'site/dokumenta/index.html', title: 'Документа' },
   'skolski-zivot': { file: 'site/skolski-zivot/index.html', title: 'Школски живот' },
 };
+const LINK_NAMES = { 'hero-buttons': 'дугмад на врху', quick: 'плочице', 'footer-links': 'линкови у подножју' };
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // GET  /api/page?slug=nastava  -> { slug, sha, html }  (fresh from the repository)
-// POST /api/page { slug, sha, lead?, sections?: [{ id, title, html? , intro? }], regions?: { id: html }, files: [{ path, sha }] }
+// POST /api/page { slug, sha, links?: { id: [{ label, href, desc?, look? }] }, lead?, sections?: [{ id, title, html? , intro? }], regions?: { id: html }, files: [{ path, sha }] }
 export default route(['GET', 'POST'], async (req, res, user) => {
   const slug = String((req.method === 'GET' ? req.query.slug : (req.body || {}).slug) || '');
   const page = PAGES[slug];
@@ -41,6 +43,12 @@ export default route(['GET', 'POST'], async (req, res, user) => {
       html = html.slice(0, el.innerStart) + fixNl(sanitize(value)) + html.slice(el.innerEnd);
       changed.push(id);
     }
+  }
+
+  // home page link groups: top buttons, quick tiles, footer links
+  if (b.links && typeof b.links === 'object') {
+    if (slug !== 'pocetna') throw fail(400, 'Непознат део странице.');
+    for (const [id, items] of Object.entries(b.links)) { html = applyLinks(html, id, items, nl); changed.push(LINK_NAMES[id] || id); }
   }
 
   // lead under the page title
