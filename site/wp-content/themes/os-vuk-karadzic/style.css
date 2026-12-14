@@ -880,13 +880,6 @@ body.category-dogadjanja { --pg-a: #6a3aa0; --pg-b: #a8325f; --pg-tint: #b89be0;
 .quick__icon { background: color-mix(in oklab, var(--q, var(--c-accent)) 14%, transparent); color: var(--q, var(--c-accent)); border-radius: 12px; }
 .quick a:hover .quick__label { color: var(--q, var(--c-accent)); }
 
-/* home news band: warm paper with a soft dot pattern instead of flat grey */
-.section--sunk {
-	--dot: color-mix(in oklab, var(--c-accent) 10%, transparent);
-	background:
-		radial-gradient(circle, var(--dot) 1.5px, transparent 2.5px) 0 0 / 24px 24px,
-		linear-gradient(180deg var(--in-oklab), var(--c-sunk), color-mix(in oklab, var(--c-gold-tint), var(--c-sunk)));
-}
 
 /* info cards: colour bar on top, icon in the same colour */
 .info-grid .card { border-top: 4px solid var(--card, var(--c-accent)); }

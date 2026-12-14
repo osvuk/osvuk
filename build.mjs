@@ -231,6 +231,26 @@ posts.forEach((p, i) => {
   if (n) console.log(`Footer updated on ${n} pages`);
 }
 
+// ---------- cache busting: theme CSS/JS URLs carry a hash of their content, so a new deploy is never hidden by an old cached file ----------
+{
+  const crypto = await import('node:crypto');
+  const theme = path.join(OUT, 'wp-content/themes/os-vuk-karadzic');
+  const hashOf = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+  const css = hashOf(path.join(theme, 'style.css')), js = hashOf(path.join(theme, 'assets/js/site.js'));
+  const walk = d => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!['wp-content', 'wp-includes', 'uploads'].includes(e.name)) walk(p); continue; }
+      if (!e.name.endsWith('.html')) continue;
+      const before = read(p);
+      const html = before.replace(/(os-vuk-karadzic\/style\.css)\?ver=[^'"]*/g, `$1?ver=${css}`)
+        .replace(/(os-vuk-karadzic\/assets\/js\/site\.js)\?ver=[^'"]*/g, `$1?ver=${js}`);
+      if (html !== before) fs.writeFileSync(p, html);
+    }
+  };
+  walk(OUT);
+}
+
 // ---------- list for the admin ----------
 write(path.join(OUT, 'admin', 'posts.json'), JSON.stringify(posts.map(p => ({
   slug: p.slug, title: p.title, date: p.date, category: p.category, legacy: !!p.legacy, image: p.thumb || p.image || null,
