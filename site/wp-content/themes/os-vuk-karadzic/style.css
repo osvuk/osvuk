@@ -1149,3 +1149,46 @@ a:hover { text-decoration-thickness: 1px; }
 	.btn--primary { box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0); }
 	.btn--primary:hover { box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.14); }
 }
+
+/* ------------------------------------------------------------------ Identity pass (frontend-design, 14 Dec)
+   Colours come from the school's own logo: Vuk's red fez, the white ring, ink-black lettering.
+   One typeface (Golos Text, drawn for Cyrillic) for everything; the drawings on the cards are the one loud element.
+   Removed template habits: cream paper, decorative serif, gradient washes, label above the title, numbered sections. */
+:root {
+	--c-canvas: #f6f7f9; --c-surface: #ffffff; --c-sunk: #eef0f4;
+	--c-border: #dde2e9; --c-border-strong: #c3cad4;
+	--c-ink: #1c2330; --c-ink-2: #384151; --c-muted: #5a6371;
+	--c-accent: #b3261e; --c-accent-ink: #8e1d17; --c-accent-tint: #fbe8e6;
+	--c-gold-tint: #eef0f4;
+	--c-footer: #1c2330; --c-footer-ink: #e6e9ee; --c-footer-muted: #a7afbb;
+	--font-serif: var(--font-sans);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--c-canvas: #12151a; --c-surface: #1a1e25; --c-sunk: #1f242c;
+		--c-border: rgb(255 255 255 / 0.1); --c-border-strong: rgb(255 255 255 / 0.18);
+		--c-ink: #e7eaef; --c-ink-2: #c8ced7; --c-muted: #9aa2ae;
+		--c-accent: #f08a80; --c-accent-ink: #f6a69e; --c-accent-tint: rgb(240 138 128 / 0.14);
+		--c-footer: #0d1014; --c-footer-ink: #e6e9ee; --c-footer-muted: #a7afbb;
+	}
+}
+
+/* headings in the one family: weight and tight tracking carry the hierarchy */
+h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-feature h3, .post-card h2 { font-family: var(--font-sans); }
+.hero h1, .page-head h1 { font-weight: 700; letter-spacing: -0.03em; }
+.section__title, .prose h2, .card__title { font-weight: 650; letter-spacing: -0.02em; }
+.quick__label { font-weight: 650; letter-spacing: -0.01em; }
+
+/* quiet surfaces: no washes behind the intro, solid bars top and bottom */
+.hero, .section--sunk { background: none; }
+.section--sunk { background: var(--c-sunk); }
+.topbar { background: var(--c-accent); color: rgb(255 255 255 / 0.88); }
+.topbar a, .topbar a:hover { color: #fff; }
+@media (prefers-color-scheme: dark) { .topbar { background: #3a1613; } }
+.site-footer { background: var(--c-footer); }
+@media (prefers-color-scheme: dark) { .site-footer { background: var(--c-footer); } }
+.btn--primary, .btn--primary:hover { background: var(--c-accent); }
+
+/* sections are not a sequence: no 01 / 02 counters */
+.prose[data-sections] > h2::before, .section-nav a::before { content: none; display: none; }
+@media (min-width: 1000px) { .section-nav a { display: block; } }
