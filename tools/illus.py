@@ -142,6 +142,55 @@ obj('flask',
     '<path d="M19 5h10M20 5v12L9 37a4 4 0 0 0 3.5 6h23a4 4 0 0 0 3.5-6L28 17V5M13.5 30h21"/><circle cx="21" cy="36" r="1.5"/><circle cx="28" cy="34" r="1"/>',
     '<path d="M13.5 30h21L39 37a4 4 0 0 1-3.5 6h-23A4 4 0 0 1 9 37z"/>')
 
+# visual centre and size of each object on its 48 grid (measured with getBBox on the stroke geometry);
+# used to rotate objects about their real middle and to centre the main object in a card circle
+BB = {
+    'book_open': (24, 25.2, 38, 29.7),
+    'books': (24, 26.5, 38, 27),
+    'pencil': (24, 24, 36, 8),
+    'ruler': (24, 24, 42, 14),
+    'setsquare': (24, 24, 34, 34),
+    'calculator': (24, 24, 28, 40),
+    'clock': (24, 24, 36, 36),
+    'bell': (24, 25.8, 40.3, 34.5),
+    'calendar': (24, 23.5, 38, 37),
+    'apple': (24, 21.7, 26, 28.3),
+    'carton': (24, 22.5, 22, 39),
+    'cookie': (24, 24, 30, 30),
+    'globe': (24, 25.5, 31, 35),
+    'microscope': (24, 24, 30, 38),
+    'palette': (24, 22, 38, 32),
+    'notes': (23.5, 23.8, 29, 31.5),
+    'ball': (24, 24, 32, 32),
+    'plane': (24, 24, 38, 32),
+    'envelope': (24, 25, 38, 26),
+    'phone': (24.5, 23.5, 35, 35),
+    'pin': (24, 25.3, 26, 35.5),
+    'folder': (24, 25, 38, 30),
+    'doc': (24, 24, 26, 38),
+    'clip': (24, 23.5, 12, 31),
+    'backpack': (24, 24, 24, 36),
+    'block': (23.5, 24.5, 31, 31),
+    'sparkle': (24, 24, 32, 32),
+    'star': (24, 21.7, 34, 32.3),
+    'heart': (24, 26.4, 30, 27.1),
+    'house': (24, 24, 36, 34),
+    'school': (24, 22.5, 40, 39),
+    'tree': (24, 24, 24, 36),
+    'trophy': (24, 24, 28.2, 34),
+    'newspaper': (24, 24.5, 36, 31),
+    'megaphone': (25.5, 24.5, 37, 27),
+    'bulb': (24, 25.8, 24, 34.4),
+    'atom': (24, 24, 38, 40.4),
+    'leaf': (24.5, 24, 33, 32),
+    'sun': (24, 24, 36, 36),
+    'cap': (25, 24, 44, 28),
+    'magnifier': (24.5, 24.5, 33, 33),
+    'chat': (21, 20, 30, 28),
+    'timetable': (24, 24, 40, 32),
+    'flask': (24, 24, 31.1, 38),
+}
+
 # small decorations (scene units, not scaled)
 def dot(x, y, r=2.2):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#000" stroke="none"/>'
@@ -161,7 +210,8 @@ def place(name, x, y, size, rot=0, sw=2.0):
     s = size / 48
     strokes, tone = O[name]
     w = sw / s
-    t = f'translate({x:.1f} {y:.1f}) rotate({rot} {size/2:.1f} {size/2:.1f}) scale({s:.4f})'
+    cx, cy = BB[name][0] * s, BB[name][1] * s
+    t = f'translate({x:.1f} {y:.1f}) rotate({rot} {cx:.1f} {cy:.1f}) scale({s:.4f})'
     out = f'<g transform="{t}">'
     if tone:
         out += f'<g fill="#000" fill-opacity="{TONE}" stroke="none">{tone}</g>'
@@ -179,8 +229,16 @@ def scene(fname, vb, items, deco=(), sw=2.0):
 
 # ---------------------------------------------------------------- card banners (200 x 120, art sits on the right, may bleed off)
 B = (200, 120)
+BLOB = (144, 64, 42)
+def centred(name, rot, extent=56):
+    # the card's main object sits exactly in the middle of the soft circle, all at the same visual size
+    cx, cy, w, h = BB[name]
+    size = extent * 48 / max(w, h)
+    s = size / 48
+    return (name, BLOB[0] - cx * s, BLOB[1] - cy * s, round(size, 1), rot)
 def banner(fname, items, extra=()):
-    deco = [blob(144, 64, 42)] + list(extra)
+    items = [centred(items[0][0], items[0][4])] + items[1:]
+    deco = [blob(*BLOB)] + list(extra)
     scene(fname, B, items, deco, sw=2.0)
 banner('raspored', [('timetable', 98, 50, 70, -8), ('clock', 152, 2, 44, 0)], [plus(186, 70, 4), sparkle_s(176, 100)])
 banner('zvono', [('bell', 102, 26, 80, -12), ('notes', 160, 2, 36, 10)], [plus(186, 70, 4)])
@@ -194,18 +252,27 @@ banner('vest', [('newspaper', 98, 36, 76, -6), ('megaphone', 154, 0, 42, -10)], 
 
 # ---------------------------------------------------------------- page heads (360 x 200, art on the right)
 P = (360, 200)
-def page(fname, items, extra=()):
-    deco = [blob(270, 104, 78), dot(140, 50, 3), plus(146, 176, 6), ring(176, 190, 4.5), squiggle(166, 30, 34), plus(240, 12, 5)] + list(extra)
+PC = (262, 100, 72)  # page circle: centre x, y, radius (fully inside the 360 x 200 box)
+SLOT = {'tr': (298, 2, 56), 'br': (300, 130, 56), 'bl': (164, 128, 50), 'tl': (180, 14, 44)}
+def page(fname, main, rot, sats, extra=()):
+    # the main object sits exactly in the middle of the soft circle; the small ones sit round its edge
+    cx, cy, w, h = BB[main]
+    size = 92 * 48 / max(w, h); k = size / 48
+    items = [(main, PC[0] - cx * k, PC[1] - cy * k, round(size, 1), rot)]
+    for slot, (n, r) in sats.items():
+        x, y, sz = SLOT[slot]
+        items.append((n, x, y, sz, r))
+    deco = [blob(*PC), dot(140, 50, 3), plus(146, 176, 6), ring(136, 120, 4.5), squiggle(112, 92, 34), plus(240, 186, 5)] + list(extra)
     scene(fname, P, items, deco, sw=2.2)
-page('pg-nastava', [('books', 196, 96, 110, -4), ('calculator', 290, 20, 84, 10), ('setsquare', 196, 6, 82, -8), ('atom', 296, 126, 64, 0)])
-page('pg-roditelji', [('house', 196, 50, 120, -4), ('heart', 296, 10, 60, 10), ('backpack', 300, 106, 74, 8), ('chat', 160, 124, 56, -6)])
-page('pg-o-skoli', [('school', 170, 50, 120, 0), ('tree', 280, 84, 80, 0), ('sun', 296, -6, 62, 0), ('cap', 116, 62, 50, -10)])
-page('pg-skolski-zivot', [('palette', 194, 70, 104, -8), ('notes', 292, 12, 66, 8), ('ball', 298, 114, 70, 0), ('microscope', 150, 100, 56, -6), ('star', 250, 0, 40, 12)])
-page('pg-dokumenta', [('folder', 192, 80, 116, -4), ('doc', 288, 6, 86, 10), ('magnifier', 298, 124, 64, 0), ('clip', 206, 34, 48, -20)])
-page('pg-kontakt', [('envelope', 190, 70, 116, -6), ('phone', 294, 8, 72, 8), ('pin', 302, 112, 70, 6), ('chat', 150, 124, 56, -8)])
-page('pg-vesti', [('newspaper', 190, 60, 118, -5), ('megaphone', 292, 6, 72, -10), ('bulb', 302, 120, 64, 8), ('pencil', 164, 122, 56, -30)])
-page('pg-dogadjanja', [('trophy', 196, 52, 116, -4), ('star', 298, 10, 60, 12), ('ball', 302, 118, 64, 0), ('sparkle', 156, 120, 48, 0), ('notes', 170, 46, 44, -8)])
-page('pg-default', [('cap', 186, 54, 120, -6), ('books', 294, 104, 74, 4), ('sparkle', 300, 8, 54, 0), ('pencil', 166, 122, 56, -30)])
+page('pg-nastava', 'books', -4, {'tr': ('calculator', 10), 'tl': ('setsquare', -8), 'br': ('atom', 0)})
+page('pg-roditelji', 'house', -4, {'tr': ('heart', 10), 'br': ('backpack', 8), 'bl': ('chat', -6)})
+page('pg-o-skoli', 'school', 0, {'tr': ('sun', 0), 'br': ('tree', 0), 'tl': ('cap', -10)})
+page('pg-skolski-zivot', 'palette', -8, {'tr': ('notes', 8), 'br': ('ball', 0), 'bl': ('microscope', -6), 'tl': ('star', 12)})
+page('pg-dokumenta', 'folder', -4, {'tr': ('doc', 10), 'br': ('magnifier', 0), 'tl': ('clip', -20)})
+page('pg-kontakt', 'envelope', -6, {'tr': ('phone', 8), 'br': ('pin', 6), 'bl': ('chat', -8)})
+page('pg-vesti', 'newspaper', -5, {'tr': ('megaphone', -10), 'br': ('bulb', 8), 'bl': ('pencil', -30)})
+page('pg-dogadjanja', 'trophy', -4, {'tr': ('star', 12), 'br': ('ball', 0), 'bl': ('sparkle', 0), 'tl': ('notes', -8)})
+page('pg-default', 'cap', -6, {'tr': ('sparkle', 0), 'br': ('books', 4), 'bl': ('pencil', -30)})
 
 # ---------------------------------------------------------------- news without photo (160 x 100, centred)
 scene('vest-mala', (160, 100), [('newspaper', 44, 14, 70, -6), ('pencil', 98, 54, 44, -40), ('sparkle', 104, 6, 28, 0)],
