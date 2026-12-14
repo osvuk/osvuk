@@ -1220,66 +1220,80 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 	.prose[data-sections] > h2:not(:first-child) { margin-top: var(--s-8); padding-top: var(--s-7); }
 }
 
-/* ------------------------------------------------------------------ Quiet drawings as a thread through the site (Serg, 14 Dec)
-   1-2 small single drawings per section, very low opacity, placed ONLY in the empty spacing between sections
-   (the section's own top/bottom padding, or the gap above a page part's title), so they never sit behind or over content.
-   None in the footer. Single objects come from tools/illus.py (assets/illus/o-*.svg). */
-:root { --deco-size: 44px; --deco-op: 0.16; --deco-edge: max(var(--gutter), calc((100% - var(--container)) / 2)); }
-@media (prefers-color-scheme: dark) { :root { --deco-op: 0.15; } }
-@media (max-width: 767px) { :root { --deco-size: 34px; } }
+/* ------------------------------------------------------------------ Drawings in the margins (Serg, 14 Dec, v2)
+   One colour for all: white at 10 % in dark mode (ink at 7 % in light mode, where white would vanish).
+   They live OUTSIDE the content column: one big drawing at a page edge per section plus one small one thrown elsewhere,
+   and the big one changes side from section to section (left, right, left …; never the same side twice in a row).
+   They sit behind everything (z-index -1 inside an isolated section) and are clipped at the screen edge, so on narrow
+   screens they tuck under the cards instead of covering text. None in the footer. Objects: tools/illus.py → assets/illus/o-*.svg */
+:root {
+	--deco-big: 190px; --deco-mid: 150px; --deco-small: 64px;
+	--deco-ink: var(--c-ink); --deco-op: 0.07;
+	--deco-out: calc((100% - var(--container)) / 2); /* width of the empty margin beside the content column */
+}
+@media (prefers-color-scheme: dark) { :root { --deco-ink: #fff; --deco-op: 0.10; } }
+@media (max-width: 767px) { :root { --deco-big: 128px; --deco-mid: 104px; --deco-small: 48px; } }
 
-.section, .page-body { position: relative; }
-.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after {
-	content: "" / ""; position: absolute; pointer-events: none;
-	width: var(--deco-size); height: var(--deco-size);
-	background-color: var(--deco-c, var(--pg-a)); opacity: var(--deco-op);
+.section, .page-body { position: relative; isolation: isolate; overflow-x: clip; }
+.section::before, .section::after, .page-body::before, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after {
+	content: "" / ""; position: absolute; z-index: -1; pointer-events: none;
+	width: var(--d, var(--deco-small)); height: var(--d, var(--deco-small));
+	background-color: var(--deco-ink); opacity: var(--deco-op);
 	-webkit-mask: var(--deco) center / contain no-repeat; mask: var(--deco) center / contain no-repeat;
 	transform: rotate(var(--deco-r, 0deg));
 }
-@media (prefers-color-scheme: dark) {
-	.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { background-color: var(--deco-c-dark, var(--pg-tint)); }
-}
-/* top accent sits in the middle of the section's top padding, bottom accent in the middle of its bottom padding */
-.section::before { top: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge); }
-.section::after { bottom: calc((var(--s-9) - var(--deco-size)) / 2); left: var(--deco-edge); }
+/* big one in the left / right margin: its inner edge stays 24 px off the content; never more than 40 % off-screen */
+.section--flush::before, .section[aria-label]::before {
+	left: max(calc(var(--d) * -0.4), calc(var(--deco-out) - var(--d) - 24px)); }
+.section--sunk::before, .page-body::before { right: max(calc(var(--d) * -0.4), calc(var(--deco-out) - var(--d) - 24px)); }
+
+/* home 1 · quick links: big open book far LEFT, small pencil up in the right margin */
+.section--flush::before { --d: var(--deco-big); top: calc(50% - var(--d) / 2); --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-book-open.svg); --deco-r: -10deg; }
+.section--flush::after { --d: var(--deco-small); top: var(--s-7); right: max(var(--s-3), calc(var(--deco-out) - var(--d) - 40px)); --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-pencil.svg); --deco-r: -28deg; }
+/* home 2 · news: big paper plane far RIGHT, small sparkle in the middle of the bottom gap */
+.section--sunk::before { --d: var(--deco-big); top: calc(45% - var(--d) / 2); --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-plane.svg); --deco-r: 10deg; }
+.section--sunk::after { --d: var(--deco-small); bottom: calc((var(--s-9) - var(--d)) / 2); left: 38%; --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg); --deco-r: 12deg; }
+/* home 3 · useful info: big notes LEFT again (the side changed in between), small apple top right */
+.section[aria-label]::before { --d: var(--deco-big); top: calc(58% - var(--d) / 2); --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-notes.svg); --deco-r: 8deg; }
+.section[aria-label]::after { --d: var(--deco-small); top: calc((var(--s-9) - var(--d)) / 2); right: 22%; --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-apple.svg); --deco-r: -8deg; }
 @media (max-width: 767px) {
-	.section::before { top: calc((var(--s-8) - var(--deco-size)) / 2); }
-	.section::after { bottom: calc((var(--s-8) - var(--deco-size)) / 2); }
+	.section--sunk::after { bottom: calc((var(--s-8) - var(--d)) / 2); }
+	.section[aria-label]::after { top: calc((var(--s-8) - var(--d)) / 2); }
 }
 
-/* home: quick links (no top padding: two drawings in the bottom gap) */
-.section--flush::before { top: auto; bottom: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge);
-	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-pencil.svg); --deco-r: -24deg; --deco-c: var(--hue-orange); --deco-c-dark: var(--hue-orange); }
-.section--flush::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-book-open.svg); --deco-r: -8deg; --deco-c: var(--hue-blue); --deco-c-dark: var(--hue-blue); }
-@media (max-width: 767px) { .section--flush::before { bottom: calc((var(--s-8) - var(--deco-size)) / 2); } }
-/* home: news */
-.section--sunk::before { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-plane.svg); --deco-r: 8deg; --deco-c: var(--hue-violet); --deco-c-dark: var(--hue-violet); }
-.section--sunk::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg); --deco-c: var(--hue-teal); --deco-c-dark: var(--hue-teal); }
-/* home: useful info */
-.section[aria-label]::before { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-notes.svg); --deco-r: 10deg; --deco-c: var(--hue-rasp); --deco-c-dark: var(--hue-rasp); }
-.section[aria-label]::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-apple.svg); --deco-r: -6deg; --deco-c: var(--hue-green); --deco-c-dark: var(--hue-green); }
-
-/* pages: one drawing in the gap above each part's title, at the right end of the text column, above the thin divider line */
-.prose[data-sections] > h2:not(:first-child) { position: relative; }
+/* pages: a big star at the top RIGHT of the body, then every part title gets a drawing in the outer margin,
+   alternating LEFT, RIGHT, LEFT … (the h2 is not positioned, so the drawing keeps its vertical spot next to the title
+   but is placed horizontally against the whole page width) */
+.page-body::before { --d: var(--deco-mid); top: var(--s-8); --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-star.svg); --deco-r: 12deg; }
+.prose[data-sections] > h2:not(:first-child) { position: static; }
 .prose[data-sections] > h2:not(:first-child)::after {
-	right: 0; top: calc(-1 * var(--s-9) + (var(--s-9) - var(--deco-size)) / 2);
+	--d: var(--deco-mid); display: block; margin-top: calc(var(--d) / -3);
+	right: max(calc(var(--d) * -0.4), calc(var(--deco-out) - var(--d) - 24px)); left: auto;
 	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-book-open.svg);
 }
-@media (max-width: 767px) { .prose[data-sections] > h2:not(:first-child)::after { top: calc(-1 * var(--s-8) + (var(--s-8) - var(--deco-size)) / 2); } }
+.prose[data-sections] > h2:nth-of-type(even)::after { right: auto; left: max(calc(var(--d) * -0.4), calc(var(--deco-out) - var(--d) - 24px)); }
 .prose[data-sections] > h2:nth-of-type(6n+2)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-clock.svg); --deco-r: 6deg; }
 .prose[data-sections] > h2:nth-of-type(6n+3)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-pencil.svg); --deco-r: -24deg; }
 .prose[data-sections] > h2:nth-of-type(6n+4)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-globe.svg); --deco-r: -6deg; }
 .prose[data-sections] > h2:nth-of-type(6n+5)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-bulb.svg); --deco-r: 8deg; }
 .prose[data-sections] > h2:nth-of-type(6n)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-palette.svg); --deco-r: -10deg; }
-.prose[data-sections] > h2:nth-of-type(6n+1):not(:first-child)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-star.svg); --deco-r: 12deg; }
-/* pages and the news list: one more in the empty space at the very bottom, before the footer */
-.page-body::after {
-	bottom: calc((var(--s-9) - var(--deco-size)) / 2); right: var(--deco-edge);
-	--deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg);
+.prose[data-sections] > h2:nth-of-type(6n+1):not(:first-child)::after { --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-ruler.svg); --deco-r: 14deg; }
+/* phones have no side margin, so a margin drawing would sit behind text: there each part's drawing is small and
+   goes into the empty gap above the part's divider line, at alternating screen edges; the big top star is left out */
+@media (max-width: 767px) {
+	.page-body::before { display: none; }
+	.prose[data-sections] > h2:not(:first-child) { position: relative; }
+	.prose[data-sections] > h2:not(:first-child)::after {
+		--d: var(--deco-small); margin-top: 0; right: 0; left: auto;
+		top: calc(-1 * var(--s-8) + (var(--s-8) - var(--d)) / 2);
+	}
+	.prose[data-sections] > h2:nth-of-type(even)::after { right: auto; left: 0; }
 }
+/* small sparkle thrown into the bottom gap, a little right of centre */
+.page-body::after { --d: var(--deco-small); bottom: calc((var(--s-9) - var(--d)) / 2); left: 58%; --deco: url(/wp-content/themes/os-vuk-karadzic/assets/illus/o-sparkle.svg); }
 
 @media (forced-colors: active), print {
-	.section::before, .section::after, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { display: none; }
+	.section::before, .section::after, .page-body::before, .page-body::after, .prose[data-sections] > h2:not(:first-child)::after { display: none; }
 }
 
 /* ------------------------------------------------------------------ Nothing instant (Serg, 14 Dec)
