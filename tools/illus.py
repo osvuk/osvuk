@@ -30,7 +30,7 @@ obj('calculator',
     '<rect x="15" y="9" width="18" height="8" rx="1.5"/>')
 obj('clock',
     '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l7 5M24 8.5v2M39.5 24h-2M24 39.5v-2M8.5 24h2"/>',
-    '<circle cx="27" cy="27" r="15"/>')
+    '<circle cx="24" cy="24" r="18"/>')
 obj('bell',
     '<path d="M13 33V23a11 11 0 0 1 22 0v10l3.5 4h-29zM24 12V8.5"/><circle cx="24" cy="40.5" r="2.5"/><path d="M5 18c-1.5 3-1.5 7 0 10M43 18c1.5 3 1.5 7 0 10"/>',
     '<path d="M13 33V23a11 11 0 0 1 22 0v10z"/>')
@@ -134,7 +134,7 @@ obj('magnifier',
     '<circle cx="20" cy="20" r="12"/>')
 obj('chat',
     '<path d="M6 10a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 6v-6H10a4 4 0 0 1-4-4z"/><path d="M14 14h14M14 20h9"/>',
-    '<path d="M24 32h14l6 5v-5a4 4 0 0 0 4-4V18a4 4 0 0 0-4-4h-6v10a4 4 0 0 1-4 4h-10z"/>')
+    '<path d="M6 10a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 6v-6H10a4 4 0 0 1-4-4z"/>')
 obj('timetable',
     '<rect x="4" y="8" width="40" height="32" rx="3"/><path d="M4 16h40M14 16v24M24 16v24M34 16v24M4 24h40M4 32h40"/>',
     '<path d="M14 24h10v8H14zM34 16h10v8H34z"/>')
@@ -199,13 +199,13 @@ def page(fname, items, extra=()):
     scene(fname, P, items, deco, sw=2.2)
 page('pg-nastava', [('books', 196, 96, 110, -4), ('calculator', 290, 20, 84, 10), ('setsquare', 196, 6, 82, -8), ('atom', 296, 126, 64, 0)])
 page('pg-roditelji', [('house', 196, 50, 120, -4), ('heart', 296, 10, 60, 10), ('backpack', 300, 106, 74, 8), ('chat', 160, 124, 56, -6)])
-page('pg-o-skoli', [('school', 170, 50, 120, 0), ('tree', 280, 84, 80, 0), ('sun', 296, -6, 62, 0), ('cap', 150, 130, 58, -10)])
-page('pg-skolski-zivot', [('palette', 194, 70, 104, -8), ('notes', 292, 12, 66, 8), ('ball', 298, 114, 70, 0), ('microscope', 152, 116, 66, -6), ('star', 212, 4, 46, 12)])
-page('pg-dokumenta', [('folder', 192, 80, 116, -4), ('doc', 288, 6, 86, 10), ('magnifier', 298, 124, 64, 0), ('clip', 186, 8, 54, -20)])
+page('pg-o-skoli', [('school', 170, 50, 120, 0), ('tree', 280, 84, 80, 0), ('sun', 296, -6, 62, 0), ('cap', 116, 62, 50, -10)])
+page('pg-skolski-zivot', [('palette', 194, 70, 104, -8), ('notes', 292, 12, 66, 8), ('ball', 298, 114, 70, 0), ('microscope', 150, 100, 56, -6), ('star', 250, 0, 40, 12)])
+page('pg-dokumenta', [('folder', 192, 80, 116, -4), ('doc', 288, 6, 86, 10), ('magnifier', 298, 124, 64, 0), ('clip', 206, 34, 48, -20)])
 page('pg-kontakt', [('envelope', 190, 70, 116, -6), ('phone', 294, 8, 72, 8), ('pin', 302, 112, 70, 6), ('chat', 150, 124, 56, -8)])
-page('pg-vesti', [('newspaper', 190, 60, 118, -5), ('megaphone', 292, 6, 72, -10), ('bulb', 302, 120, 64, 8), ('pencil', 146, 132, 56, -30)])
-page('pg-dogadjanja', [('trophy', 196, 52, 116, -4), ('star', 298, 10, 60, 12), ('ball', 302, 118, 64, 0), ('sparkle', 156, 120, 48, 0), ('notes', 166, 12, 50, -8)])
-page('pg-default', [('cap', 186, 54, 120, -6), ('books', 294, 104, 74, 4), ('sparkle', 300, 8, 54, 0), ('pencil', 150, 132, 56, -30)])
+page('pg-vesti', [('newspaper', 190, 60, 118, -5), ('megaphone', 292, 6, 72, -10), ('bulb', 302, 120, 64, 8), ('pencil', 164, 122, 56, -30)])
+page('pg-dogadjanja', [('trophy', 196, 52, 116, -4), ('star', 298, 10, 60, 12), ('ball', 302, 118, 64, 0), ('sparkle', 156, 120, 48, 0), ('notes', 170, 46, 44, -8)])
+page('pg-default', [('cap', 186, 54, 120, -6), ('books', 294, 104, 74, 4), ('sparkle', 300, 8, 54, 0), ('pencil', 166, 122, 56, -30)])
 
 # ---------------------------------------------------------------- news without photo (160 x 100, centred)
 scene('vest-mala', (160, 100), [('newspaper', 44, 14, 70, -6), ('pencil', 98, 54, 44, -40), ('sparkle', 104, 6, 28, 0)],
