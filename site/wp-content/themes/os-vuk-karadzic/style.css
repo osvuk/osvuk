@@ -1192,3 +1192,26 @@ h1, h2, h3, .section__title, .page-head h1, .card__title, .quick__label, .news-f
 .page-head { display: flex; flex-direction: column; justify-content: center; min-height: 270px; padding-block: var(--s-6); }
 .page-head > .container { width: 100%; }
 @media (max-width: 559px) { .page-head { min-height: 307px; } }
+
+/* Home news: the featured card is exactly as tall as the column of small cards; its link sits at the bottom */
+@media (min-width: 900px) {
+	.news-home { align-items: stretch; }
+	.news-feature--text { align-self: stretch; display: flex; flex-direction: column; }
+	.news-feature--text > .link-arrow { margin-top: auto; padding-top: var(--s-5); align-self: flex-start; }
+	.news-feature--text > .link-arrow + * { margin-top: 0; }
+}
+/* the same card when the newest post has a photo (posts from the admin): photo on top instead of the drawing */
+.news-feature:not(.news-feature--text) {
+	display: flex; flex-direction: column; overflow: hidden;
+	background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px;
+	padding: 0 var(--s-6) var(--s-6); box-shadow: var(--sh-sm);
+	transition: border-color var(--t-hover), box-shadow var(--t-hover);
+}
+.news-feature:not(.news-feature--text):hover { border-color: var(--c-accent); }
+.news-feature:not(.news-feature--text) .news-feature__img { margin: 0 calc(-1 * var(--s-6)) var(--s-5); border-radius: 0; }
+.news-feature:not(.news-feature--text) > .link-arrow { margin-top: auto; padding-top: var(--s-5); align-self: flex-start; }
+@media (min-width: 900px) {
+	.news-feature:not(.news-feature--text) { align-self: stretch; }
+	.news-feature:not(.news-feature--text) .news-feature__img { aspect-ratio: auto; flex: 1 1 180px; min-height: 180px; }
+}
+.news-feature .link-arrow { color: var(--c-accent); }

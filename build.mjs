@@ -117,7 +117,7 @@ for (const slug of Object.keys(CATEGORIES)) buildListing(`/category/${slug}/`, p
 					<div class="news-feature__img">${img(f.image, ...(f.imageSize || [720, 450]), 'attachment-vk-card size-vk-card wp-post-image')}</div>
 					${meta(f)}					<h3>${esc(f.title)}</h3>
 					<p>${esc(f.excerpt)}</p>
-				</a>`
+					<span class="link-arrow">Прочитај вест ${ARROW_R}</span>				</a>`
     : `<a class="news-feature news-feature--text" href="/${f.slug}/">
 					${meta(f)}					<h3>${esc(f.title)}</h3>
 					<p>${esc(f.excerpt)}</p>
