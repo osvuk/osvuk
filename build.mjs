@@ -280,7 +280,9 @@ posts.forEach((p, i) => {
   const { default: themeCss } = await import('./tools/theme-css.mjs');
   const cssFile = path.join(OUT, 'wp-content/themes/os-vuk-karadzic/style.css');
   fs.writeFileSync(cssFile, themeCss(read(cssFile)));
-  const HEAD = `<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
+  // also marks the page as loading: no transitions until site.js runs (WebKit/Brave on iPhone otherwise faded every
+  // colour in from the browser's default link blue/visited purple while the page was loading)
+  const HEAD = `<script>document.documentElement.classList.add('preload');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`;
   const SUN = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
   const MOON = '<svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
   const SWITCH = `<span class="theme-switch" role="group" aria-label="Изглед сајта"><button type="button" data-set-theme="light" aria-pressed="false" title="Светла тема">${SUN}<span class="sr-only">Светла тема</span></button><button type="button" data-set-theme="dark" aria-pressed="false" title="Тамна тема">${MOON}<span class="sr-only">Тамна тема</span></button></span>`;

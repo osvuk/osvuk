@@ -246,3 +246,9 @@
 	if (sys.addEventListener) sys.addEventListener('change', paint);
 	paint();
 })();
+
+/* Page loaded: the CSS is in place, so transitions may run from now on (see "preload" in style.css / build.mjs). */
+(function () {
+	var root = document.documentElement;
+	requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('preload'); }); });
+})();
