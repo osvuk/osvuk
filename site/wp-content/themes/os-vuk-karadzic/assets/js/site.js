@@ -145,7 +145,9 @@
 	}
 
 	// ---------- Motion (Serg, 14 Dec): a soft fade as things scroll in, and drawings that draw themselves once ----------
-	var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// no motion at all on phones and tablets (Serg, 14 Dec): only on a computer with a mouse and a wide screen
+	var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+		!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px)').matches;
 	if (!still && 'IntersectionObserver' in window) {
 		// 1. Fade-in: only blocks that start BELOW the screen; what you see on arrival is never hidden.
 		//    It uses an animation, not a transition, so the cards keep their own smooth hover transitions.

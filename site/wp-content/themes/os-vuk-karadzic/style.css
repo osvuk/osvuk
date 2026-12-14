@@ -1630,7 +1630,7 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 /* 2. Drawings draw themselves once, when they come into view. Until site.js hands a drawing its "draw" copy
       (assets/illus/draw/*.svg, made by tools/illus.py) it stays hidden, so it never shows finished and then redraws.
       Only with JavaScript on and motion allowed; otherwise the plain drawings show as before. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 1025px) {
 	.quick__banner::after { -webkit-mask-image: var(--dr-quick, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-quick, linear-gradient(transparent, transparent)) !important; }
 	.info-grid .card__title::after { -webkit-mask-image: var(--dr-card, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-card, linear-gradient(transparent, transparent)) !important; }
 	.news-feature--text::after { -webkit-mask-image: var(--dr-feat, linear-gradient(transparent, transparent)) !important; mask-image: var(--dr-feat, linear-gradient(transparent, transparent)) !important; }
@@ -1648,7 +1648,7 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
 ::view-transition-group(site-header) { animation-duration: 0.35s; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (max-width: 1024px) {
 	@view-transition { navigation: none; }
 }
 
@@ -1689,3 +1689,43 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 /* icons, list bullets and accent lines are always the primary orange (Serg: never the hover orange), in both modes */
 .hero__facts .icon, .link-arrow .icon, .card__title .icon, .contact-list .icon, .prose li::marker, .section-nav a.is-active::before { color: var(--brand); }
 .prose blockquote { border-color: var(--brand); }
+
+/* ------------------------------------------------------------------ One behaviour for every menu, tab and pill (Serg, 14 Dec)
+   Rest: no fill. Hover: soft grey fill + ink text, nothing else (no lines, no borders, no colour shift).
+   Current / active: solid primary orange with WHITE text. Same in light and dark mode, on desktop and phone.
+   a) menu-like items (main menu, "На овој страници" list): no outline at all
+   b) pill controls (chips, phone section tabs, pages, link grid, download buttons): a 1 px outline that never changes */
+.main-nav a, .section-nav a { border: 0; background: transparent; color: var(--c-ink-2); }
+.section-nav ul { border-left: 0; }
+.section-nav a { margin-left: 0; border-radius: var(--r-pill); }
+.main-nav a:hover, .section-nav a:hover { background: var(--c-sunk); color: var(--c-ink); }
+.main-nav .current-menu-item > a, .main-nav .current-menu-ancestor > a, .main-nav .current_page_parent > a, .main-nav .current-page-ancestor > a,
+.main-nav .current-menu-item > a:hover, .main-nav .current-menu-ancestor > a:hover, .main-nav .current_page_parent > a:hover, .main-nav .current-page-ancestor > a:hover,
+.section-nav a.is-active, .section-nav a.is-active:hover { background: var(--brand); color: #fff; font-weight: 600; }
+
+.chip, .pagination .page-numbers:not(.dots), .prose ul.link-grid a, .prose .wp-block-file .wp-block-file__button {
+	border: 1px solid var(--c-border-strong); background: var(--c-surface); color: var(--c-ink);
+}
+.chip:hover, .pagination a.page-numbers:hover, .prose ul.link-grid a:hover, .prose .wp-block-file .wp-block-file__button:hover {
+	border-color: var(--c-border-strong); background: var(--c-sunk); color: var(--c-ink);
+}
+.chip.is-active, .chip.is-active:hover, .pagination .page-numbers.current {
+	border-color: var(--brand); background: var(--brand); color: #fff;
+}
+@media (max-width: 999px) {
+	.section-nav a { border: 1px solid var(--c-border-strong); background: var(--c-surface); color: var(--c-ink); }
+	.section-nav a:hover { border-color: var(--c-border-strong); background: var(--c-sunk); color: var(--c-ink); }
+	.section-nav a.is-active, .section-nav a.is-active:hover { border-color: var(--brand); background: var(--brand); color: #fff; }
+}
+
+/* Links and titles never change colour on hover (Serg, 14 Dec): only the underline fades in / thickens.
+   Cards only change the colour of their 1 px outline; no shadows appear. */
+a:hover, .link-arrow:hover, a.meta__cat:hover, .prose .doc-read a:hover { color: var(--c-accent); }
+.brand:hover, .a-brand:hover, .hero__facts a:hover, .contact-list a:hover, .news-feature--text:hover, .news-feature:hover h3,
+.news-list a:hover h3, .post-card a:hover h2, .results h2 a:hover, .post-nav a:hover { color: var(--c-ink); }
+.crumbs a:hover { color: var(--c-muted); }
+.page-head .crumbs a:hover { color: rgb(255 250 246 / 0.82); }
+.site-footer a:hover { color: var(--c-footer-ink); }
+.post-nav a:hover { box-shadow: none; }
+
+.post-card > a:hover { color: var(--c-ink); }
