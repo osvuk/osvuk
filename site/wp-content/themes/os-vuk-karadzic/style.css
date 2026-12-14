@@ -1685,3 +1685,7 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 	.prose .wp-block-file .wp-block-file__button:hover { background: var(--brand); }
 }
 .prose .wp-block-file .wp-block-file__button:hover { color: #fff; }
+
+/* icons, list bullets and accent lines are always the primary orange (Serg: never the hover orange), in both modes */
+.hero__facts .icon, .link-arrow .icon, .card__title .icon, .contact-list .icon, .prose li::marker, .section-nav a.is-active::before { color: var(--brand); }
+.prose blockquote { border-color: var(--brand); }
