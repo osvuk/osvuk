@@ -1666,7 +1666,7 @@ strong, b, strong strong, strong b, b strong { font-weight: 600; }
 	--c-alert: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
-	:root { --c-accent: #ff4c00; --c-accent-ink: #ff7a40; --c-accent-tint: rgb(255 76 0 / 0.14); }
+	:root { --c-accent: #c34813; --c-accent-ink: #c34813; --c-accent-tint: rgb(195 72 19 / 0.16); } /* Serg: text buttons/links in the primary orange too (3.7:1 on the dark page) */
 }
 @media (prefers-color-scheme: light) { .topbar { background: #b3261e; } }
 
