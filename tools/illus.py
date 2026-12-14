@@ -180,7 +180,7 @@ def scene(fname, vb, items, deco=(), sw=2.0):
 # ---------------------------------------------------------------- card banners (200 x 120, art sits on the right, may bleed off)
 B = (200, 120)
 def banner(fname, items, extra=()):
-    deco = [blob(144, 64, 42), plus(92, 22, 4), dot(90, 92)] + list(extra)
+    deco = [blob(144, 64, 42)] + list(extra)
     scene(fname, B, items, deco, sw=2.0)
 banner('raspored', [('timetable', 98, 50, 70, -8), ('clock', 152, 2, 44, 0)], [plus(186, 70, 4), sparkle_s(176, 100)])
 banner('zvono', [('bell', 102, 26, 80, -12), ('notes', 160, 2, 36, 10)], [plus(186, 70, 4)])

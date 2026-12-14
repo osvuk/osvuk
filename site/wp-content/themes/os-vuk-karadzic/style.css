@@ -1072,3 +1072,51 @@ body.category-dogadjanja { --pg-art: url(/wp-content/themes/os-vuk-karadzic/asse
 	.quick__arrow .icon { width: 16px; height: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) { .quick__arrow { transition: color .15s var(--ease-out); } }
+
+/* ------------------------------------------------------------------ News as cards (Serg, 14 Dec): no dot pattern, every post sits in its own card */
+.section--sunk { background: var(--c-sunk); }
+@media (prefers-color-scheme: dark) { .section--sunk { background: var(--c-sunk); } }
+
+/* shared card surface: 1px outline, same width at rest and on hover, only the colour changes; no lift, no zoom */
+.news-list a, .post-card > a, .news-feature--text {
+	background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px;
+	box-shadow: var(--sh-sm); transition: border-color .15s var(--ease-out);
+}
+.news-list a:hover, .news-list a:focus-visible, .post-card > a:hover, .post-card > a:focus-visible, .news-feature--text:hover { border-color: var(--c-accent); }
+.news-feature:hover .news-feature__img img, .post-card a:hover .post-card__img img { transform: none; }
+
+/* home: the four smaller posts are a stack of compact cards */
+.news-list { gap: var(--s-3); }
+.news-list li + li { border-top: 0; }
+.news-list a, .news-list li:first-child a { padding: var(--s-3); grid-template-columns: 104px 1fr; gap: var(--s-4); }
+.news-list__img { border-radius: 10px; }
+.news-list--compact a, .news-list--compact li:first-child a { grid-template-columns: 72px 1fr; gap: var(--s-3); padding: var(--s-3); }
+
+/* news page: photo (or drawing) on top, text in the card body */
+.cards { gap: var(--s-5); }
+.post-card > a { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.post-card__img { border-radius: 0; margin: 0; }
+.post-card > a > .meta { margin: var(--s-4) var(--s-5) 0; }
+.post-card > a > h2 { margin: var(--s-2) var(--s-5) 0; }
+.post-card > a > p { margin: var(--s-2) var(--s-5) var(--s-5); }
+.post-card > a::after {
+	content: "Прочитај вест →" / ""; margin: auto var(--s-5) var(--s-5); padding-top: var(--s-1);
+	font-weight: 600; font-size: var(--fs-sm); color: var(--c-accent);
+}
+.post-card > a > p + * { margin-top: 0; }
+@media (forced-colors: active) { .news-list a, .post-card > a { border-color: CanvasText; } }
+/* posts without a photo: a shorter drawing band, so the list is not a wall of placeholders */
+.post-card__img:has(.placeholder-img) { aspect-ratio: 16 / 7; }
+
+/* Contact tables on phones: label above, address/number below at full width, so e-mail addresses
+   are not broken in the middle, and every number/address is a full-width tap target */
+@media (max-width: 559px) {
+	.prose .wp-block-table.contact-table table, .prose .wp-block-table.contact-table tbody,
+	.prose .wp-block-table.contact-table tr, .prose .wp-block-table.contact-table td { display: block; width: 100%; }
+	.prose .wp-block-table.contact-table tr + tr { border-top: 1px solid var(--c-border); }
+	.prose .wp-block-table.contact-table td { border: 0; padding: 0 var(--s-4); }
+	.prose .wp-block-table.contact-table td:first-child { width: auto; padding-top: var(--s-3); font-size: var(--fs-sm); }
+	.prose .wp-block-table.contact-table td:last-child { padding-bottom: var(--s-2); overflow-wrap: normal; }
+	.prose .wp-block-table.contact-table td a { display: block; padding-block: var(--s-2); font-weight: 600; word-break: break-all; }
+	.prose .wp-block-table.contact-table td a[href^="mailto"] { word-break: normal; overflow-wrap: anywhere; }
+}
