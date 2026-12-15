@@ -1786,3 +1786,21 @@ html.preload *, html.preload *::before, html.preload *::after { transition: none
 .quick li[data-look="vest"] { --q: var(--hue-rasp); --qb: #a3306b; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/vest.svg); }
 .quick li[data-look="kontakt"] { --q: var(--hue-red); --qb: #9e2a2b; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/kontakt.svg); }
 .quick li[data-look="projekti"] { --q: var(--hue-gold); --qb: #8a5f14; --art: url(/wp-content/themes/os-vuk-karadzic/assets/illus/projekti.svg); }
+
+/* "Најновије вести" beside an article (Serg 15 Dec): wider box, more room under the title,
+   each news is a card with the photo on top and the text below, title 16px. */
+@media (min-width: 1000px) { .article__grid { grid-template-columns: minmax(0, 1fr) 384px; } }
+.article__aside { position: static; } /* now taller than a screen: sticking would hide its bottom */
+.article__aside .aside-title { margin-bottom: var(--s-5); }
+.news-list--compact { display: grid; gap: var(--s-4); }
+.news-list--compact a, .news-list--compact li:first-child a { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.news-list--compact .news-list__img { width: 100%; aspect-ratio: 16 / 9; border-radius: 0; }
+.news-list--compact a > span:last-child { display: block; padding: var(--s-4); }
+.news-list--compact .meta { margin-bottom: var(--s-2); }
+.news-list--compact h3 { font-size: 16px; line-height: 24px; }
+@media (min-width: 600px) and (max-width: 999px) { .news-list--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Footer school name + address: tight pair, centred on the logo (Serg 15 Dec) */
+.footer-brand { align-items: center; }
+.footer-brand strong { margin-bottom: 4px; }
+.footer-brand p { margin: 0; }
