@@ -1,0 +1,24 @@
+{
+  "slug": "celodnevna-nastava",
+  "title": "Целодневна настава",
+  "date": "2026-12-15T14:44:00+01:00",
+  "categorySlug": "vesti",
+  "category": "Вести",
+  "body": "Od ove nedelje u našoj školi počinje projekat „Унапређење инклузивног основног образовања и васпитања у Републици Србији“ реализује Министарство просвете уз помоћ зајма Међународне банке за обнову и развој.\n\nВише информација на сајту пројекта у линку:",
+  "images": [
+    {
+      "src": "/uploads/2026/12/celodnevna-nastava-mxor70mn-1.jpg",
+      "card": "/uploads/2026/12/celodnevna-nastava-mxor70mn-1-720.jpg",
+      "width": 720,
+      "height": 1600
+    },
+    {
+      "src": "/uploads/2026/12/celodnevna-nastava-mxor70mn-2.jpg",
+      "card": "/uploads/2026/12/celodnevna-nastava-mxor70mn-2-720.jpg",
+      "width": 1254,
+      "height": 1254
+    }
+  ],
+  "documents": [],
+  "author": "skola"
+}
