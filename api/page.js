@@ -15,6 +15,8 @@ const PAGES = {
 const LINK_NAMES = { 'hero-buttons': 'дугмад на врху', quick: 'плочице', 'footer-links': 'линкови у подножју' };
 const INLINE = new Set(['b', 'strong', 'i', 'em', 'br', 'a']);
 const tagsOf = h => new Set([...h.matchAll(/<([a-z][a-z0-9]*)\b/gi)].map(m => m[1].toLowerCase()));
+const PHOTO_RE = /^site\/uploads\/\d{4}\/\d{2}\/[a-z0-9][a-z0-9._-]*\.(jpg|jpeg|png|webp)$/;
+const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -50,6 +52,30 @@ export default route(['GET', 'POST'], async (req, res, user) => {
       html = html.slice(0, el.innerStart) + fixNl(clean) + html.slice(el.innerEnd);
       changed.push(id);
     }
+  }
+
+  // home page big photo: the admin sends the uploaded paths (or only a new description); the markup is made here
+  if (b.hero && typeof b.hero === 'object') {
+    if (slug !== 'pocetna') throw fail(400, 'Непознат део странице.');
+    const at = html.indexOf('data-edit="hero-photo"');
+    if (at === -1) throw fail(400, 'Непознат део странице.');
+    const el = elementAt(html, html.lastIndexOf('<', at));
+    const inner = html.slice(el.innerStart, el.innerEnd);
+    const alt = str(b.hero.alt, 150);
+    if (!alt) throw fail(400, 'Укратко напишите шта је на слици.');
+    let img;
+    if (b.hero.src) {
+      const big = String(b.hero.src), small = String(b.hero.small || b.hero.src);
+      const sent = new Set((Array.isArray(b.files) ? b.files : []).map(f => String(f.path)));
+      if (![big, small].every(p => PHOTO_RE.test('site' + p) && sent.has('site' + p))) throw fail(400, 'Слика није исправна. Изаберите је поново.');
+      const w = Math.max(1, Math.min(6000, Math.round(+b.hero.width) || 1600)), h = Math.max(1, Math.min(6000, Math.round(+b.hero.height) || 700));
+      img = `<img src="${big}" srcset="${small} 1200w, ${big} ${w}w" sizes="(min-width: 1280px) 1200px, 100vw" alt="${escAttr(alt)}" width="${w}" height="${h}" fetchpriority="high">`;
+    } else {
+      if (!/<img\b[^>]*\balt="[^"]*"/.test(inner)) throw fail(400, 'Слика није исправна. Изаберите је поново.');
+      img = inner.replace(/(<img\b[^>]*\balt=")[^"]*(")/, (m, a, z) => a + escAttr(alt) + z);
+    }
+    html = html.slice(0, el.innerStart) + img + html.slice(el.innerEnd);
+    changed.push('велика слика');
   }
 
   // home page link groups: top buttons, quick tiles, footer links

@@ -74,6 +74,8 @@
 				var el = doc.querySelector('[data-edit="' + g.id + '"]');
 				if (el) S.regions[g.id] = { tag: el.tagName.toLowerCase(), cls: el.getAttribute('class') || '', html: el.innerHTML };
 			});
+			var hp = doc.querySelector('[data-edit="hero-photo"] img');
+			S.hero = hp ? { src: hp.getAttribute('src'), alt: hp.getAttribute('alt') || '' } : null;
 			S.links = {};
 			var text = function (el) { if (!el) return ''; var c = el.cloneNode(true); $$('.sr-only, svg', c).forEach(function (x) { x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
 			LINK_GROUPS.forEach(function (g) {
@@ -103,6 +105,7 @@
 		if (S.page.slug === 'pocetna') {
 			REGIONS.forEach(function (g) {
 				if (S.regions[g.id]) rows.push('<li><span><strong>' + esc(g.label) + '</strong><small>' + esc(preview(S.regions[g.id].html)) + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-region="' + g.id + '">Измени</button></span></li>');
+				if (g.id === 'hero-facts' && S.hero) rows.push('<li><span><strong>Велика слика на врху</strong><small class="a-thumbrow"><img src="' + esc(S.hero.src) + '" alt="">' + esc(S.hero.alt || 'Фотографија') + '</small></span><span class="a-part-btns"><button class="a-btn" type="button" data-hero>Измени</button></span></li>');
 				LINK_GROUPS.forEach(function (l) {
 					if (l.after !== g.id || !S.links[l.id]) return;
 					var sum = S.links[l.id].map(function (x) { return x.label; }).join(' · ') || '(нема линкова)';
@@ -139,6 +142,7 @@
 		else if (b.hasAttribute('data-region')) editRegion(b.getAttribute('data-region'));
 		else if (b.hasAttribute('data-links')) openLinks(b.getAttribute('data-links'));
 		else if (b.hasAttribute('data-lead')) editLead();
+		else if (b.hasAttribute('data-hero')) openHero();
 		else if (b.hasAttribute('data-up') || b.hasAttribute('data-down')) move(+(b.getAttribute('data-up') || b.getAttribute('data-down')), b.hasAttribute('data-up') ? -1 : 1);
 		else if (b.hasAttribute('data-del-part')) {
 			var i = +b.getAttribute('data-del-part'), p = S.parts[i];
@@ -315,6 +319,63 @@
 			if (/међувремену/.test(x.message)) {
 				A.api('page?slug=' + S.page.slug).then(function (r) { var keep = readLinks(true); load(r); A.show('links'); S.linkEdit.items = keep; renderLinks(); msg(err, 'Неко је у међувремену мењао почетну страницу. Учитао сам најновију верзију; ваше измене су и даље ту. Кликните „Сачувај“ поново.'); });
 			} else msg(err, x.message);
+		});
+	});
+
+	// ---------- big photo at the top of the home page ----------
+	// The school only picks a photo (and says what is on it); size, crop and markup are done here and on the server.
+	var hform = $('#hero-form'), HERO_BIG = 2400, HERO_SMALL = 1200;
+	function openHero() {
+		S.heroEdit = { src: S.hero.src, alt: S.hero.alt, up: null };
+		A.show('hero');
+		$('#hero-img').src = S.hero.src; hform.alt.value = S.hero.alt;
+		msg($('#hero-warn')); msg($('.a-error', hform)); msg($('.a-progress', hform));
+		S.heroEdit.snapshot = heroState();
+	}
+	function heroState() { return JSON.stringify([S.heroEdit.up ? S.heroEdit.up.big : S.heroEdit.src, hform.alt.value.trim()]); }
+	function heroBusy(on, text) { S.busy = on; $$('button, input', hform).forEach(function (el) { el.disabled = on; }); msg($('.a-progress', hform), on ? text : ''); }
+	A.dirtyChecks.push(function () { return !$('#view-hero').hidden && S.heroEdit && heroState() !== S.heroEdit.snapshot; });
+	function leaveHero() {
+		if (S.busy) return;
+		if (heroState() !== S.heroEdit.snapshot && !window.confirm('Измене нису сачуване. Да ли желите да изађете?')) return;
+		A.show('page');
+	}
+	$('#hero-back').addEventListener('click', leaveHero);
+	$('#hero-cancel').addEventListener('click', leaveHero);
+	$('#hero-pick').addEventListener('click', function () {
+		if (S.busy) return;
+		pickFile('image/*', function (file) {
+			var err = $('.a-error', hform); msg(err); msg($('#hero-warn'));
+			heroBusy(true, 'Припремам слику…');
+			A.loadImage(file).then(function (src) {
+				if (Math.max(src.width, src.height) < 1000) throw new Error('Ова слика је премала (' + src.width + ' × ' + src.height + ' пиксела) и била би мутна. Изаберите већу фотографију, најмање 1200 пиксела ширине.');
+				var portrait = src.height > src.width;
+				return Promise.all([A.resized(src, HERO_BIG), A.resized(src, HERO_SMALL)]).then(function (r) {
+					var base = uploadPath('naslovna-' + file.name.replace(/\.[^.]+$/, ''), 'jpg'), small = base.replace(/\.jpg$/, '-1200.jpg');
+					msg($('.a-progress', hform), 'Шаљем слику…');
+					var up = function (blob) { return A.toBase64(blob).then(function (data) { return A.api('upload', { data: data }); }); };
+					return Promise.all([up(r[0].blob), up(r[1].blob)]).then(function (s2) {
+						S.heroEdit.up = { big: base, small: small, width: r[0].width, height: r[0].height, files: [{ path: 'site' + base, sha: s2[0].sha }, { path: 'site' + small, sha: s2[1].sha }] };
+						$('#hero-img').src = URL.createObjectURL(r[1].blob);
+						if (portrait) msg($('#hero-warn'), 'Ова фотографија је усправна, па ће на сајту остати само њена средина (као на прегледу). Положена фотографија изгледа боље.');
+						if (hform.alt.value.trim() === S.hero.alt) { hform.alt.value = ''; hform.alt.focus(); }
+					});
+				});
+			}).then(function () { heroBusy(false); }).catch(function (x) { heroBusy(false); msg(err, x.message); });
+		});
+	});
+	hform.addEventListener('submit', function (e) {
+		e.preventDefault();
+		if (S.busy) return;
+		var err = $('.a-error', hform), h = S.heroEdit, alt = hform.alt.value.trim();
+		msg(err);
+		if (!alt) { msg(err, 'Укратко напишите шта је на слици (нпр. „Ученици у школском дворишту“).'); hform.alt.focus(); return; }
+		var body = { hero: h.up ? { src: h.up.big, small: h.up.small, width: h.up.width, height: h.up.height, alt: alt } : { alt: alt }, files: h.up ? h.up.files : [] };
+		heroBusy(true, 'Чувам…');
+		savePage(body, 'Слика је сачувана.').then(function () { heroBusy(false); }).catch(function (x) {
+			heroBusy(false); A.show('hero');
+			if (!/међувремену/.test(x.message)) { msg(err, x.message); return; }
+			A.api('page?slug=' + S.page.slug).then(function (r) { var keep = S.heroEdit; load(r); A.show('hero'); S.heroEdit = keep; msg(err, 'Неко је у међувремену мењао почетну страницу. Учитао сам најновију верзију; ваша слика је и даље ту. Кликните „Сачувај“ поново.'); });
 		});
 	});
 

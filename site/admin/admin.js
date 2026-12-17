@@ -2,7 +2,7 @@
 	'use strict';
 
 	var $ = function (s, el) { return (el || document).querySelector(s); };
-	var views = { login: $('#view-login'), list: $('#view-list'), edit: $('#view-edit'), pages: $('#view-pages'), page: $('#view-page'), section: $('#view-section'), links: $('#view-links') };
+	var views = { login: $('#view-login'), list: $('#view-list'), edit: $('#view-edit'), pages: $('#view-pages'), page: $('#view-page'), section: $('#view-section'), links: $('#view-links'), hero: $('#view-hero') };
 	var state = { posts: [], editing: null, images: [], docs: [], removed: [], busy: false, deleted: {} };
 	var FULL = 1600, CARD = 720, QUALITY = 0.82, MAX_DOC = 3 * 1024 * 1024;
 
@@ -10,7 +10,7 @@
 		Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
 		$('#logout').hidden = name === 'login';
 		$('#tabs').hidden = name === 'login';
-		var onPages = name === 'pages' || name === 'page' || name === 'section' || name === 'links';
+		var onPages = name === 'pages' || name === 'page' || name === 'section' || name === 'links' || name === 'hero';
 		$('#tab-news').setAttribute('aria-current', onPages ? 'false' : 'page');
 		$('#tab-pages').setAttribute('aria-current', onPages ? 'page' : 'false');
 		window.scrollTo(0, 0);

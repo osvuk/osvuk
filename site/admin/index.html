@@ -154,6 +154,23 @@
 			<p class="a-progress" role="status" hidden></p>
 		</form>
 	</section>
+	<section id="view-hero" hidden>
+		<button class="a-link a-back" id="hero-back" type="button">← Назад на страницу</button>
+		<h1>Велика слика на врху</h1>
+		<p class="a-hint">Фотографија испод дугмади на почетној страници. Види се на рачунару и таблету. Најбоље изгледа широка (положена) фотографија. Преглед испод показује како ће бити исечена на сајту.</p>
+		<form id="hero-form" class="a-card" novalidate>
+			<div class="a-hero-prev"><img id="hero-img" alt=""></div>
+			<button class="a-btn" id="hero-pick" type="button">Изабери другу слику</button>
+			<p class="a-warn" id="hero-warn" hidden></p>
+			<label>Шта је на слици (кратко, за слепе и слабовиде)<input name="alt" maxlength="150" placeholder="нпр. Ученици играју одбојку у школској сали"></label>
+			<div class="a-actions">
+				<button class="a-btn a-btn--primary a-btn--check" type="submit">Сачувај</button>
+				<button class="a-btn" id="hero-cancel" type="button">Одустани</button>
+			</div>
+			<p class="a-error" role="alert" hidden></p>
+			<p class="a-progress" role="status" hidden></p>
+		</form>
+	</section>
 </main>
 
 <dialog id="confirm" class="a-dialog">
