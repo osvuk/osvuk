@@ -13,6 +13,8 @@ const PAGES = {
   'skolski-zivot': { file: 'site/skolski-zivot/index.html', title: 'Школски живот' },
 };
 const LINK_NAMES = { 'hero-buttons': 'дугмад на врху', quick: 'плочице', 'footer-links': 'линкови у подножју' };
+const INLINE = new Set(['b', 'strong', 'i', 'em', 'br', 'a']);
+const tagsOf = h => new Set([...h.matchAll(/<([a-z][a-z0-9]*)\b/gi)].map(m => m[1].toLowerCase()));
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -40,7 +42,12 @@ export default route(['GET', 'POST'], async (req, res, user) => {
       const at = html.indexOf(`data-edit="${id}"`);
       if (at === -1) throw fail(400, 'Непознат део странице.');
       const el = elementAt(html, html.lastIndexOf('<', at));
-      html = html.slice(0, el.innerStart) + fixNl(sanitize(value)) + html.slice(el.innerEnd);
+      const clean = sanitize(value);
+      // home regions are fixed: only the text in them changes. Nothing new (photo, document, list…) may be added.
+      const had = tagsOf(html.slice(el.innerStart, el.innerEnd));
+      const extra = [...tagsOf(clean)].filter(t => !had.has(t) && !INLINE.has(t));
+      if (extra.length) throw fail(400, 'На почетној страници у овом делу може да се мења само текст. Слике, документи и нови блокови се ту не додају (слике иду у вести).');
+      html = html.slice(0, el.innerStart) + fixNl(clean) + html.slice(el.innerEnd);
       changed.push(id);
     }
   }

@@ -327,6 +327,10 @@
 		form.title.value = opts.title || '';
 		var textMode = !!opts.text;
 		$('#rte-tools').hidden = textMode; ed.hidden = textMode; $('#plain-row').hidden = !textMode;
+		// home regions: text only (bold, italic, link); nothing can be added there
+		var fixed = opts.kind === 'region';
+		$$('#rte-tools [data-cmd]').forEach(function (b) { b.hidden = fixed && !/^(bold|italic|link)$/.test(b.getAttribute('data-cmd')); });
+		$('#rte-hint').textContent = fixed ? 'Овде може да се мења само текст. Слике и документи се додају у вестима.' : 'Додирните текст да га мењате. Додирните слику или документ да бисте их заменили, померили или обрисали.';
 		$('#rte-ctx').hidden = true;
 		msg($('.a-error', form)); msg($('.a-progress', form));
 		if (textMode) { form.plain.value = opts.value || ''; }
@@ -439,6 +443,7 @@
 			if (e.key === ' ') document.execCommand('insertText', false, ' ');
 		}
 	});
+	ed.addEventListener('drop', function (e) { if (S.edit && S.edit.kind === 'region') e.preventDefault(); });
 	ed.addEventListener('paste', function (e) {
 		var t = (e.clipboardData || window.clipboardData).getData('text/plain');
 		e.preventDefault();
