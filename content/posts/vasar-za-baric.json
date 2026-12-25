@@ -5,7 +5,26 @@
   "categorySlug": "vesti",
   "category": "Вести",
   "body": "Ученици наше школе са својим наставницима у среду су на тргу одржали хуманитарни празнични вашар за помоћ пострадалом Баричу. Том приликом за кратко време деца су продали све своје рукотворине, старе књиге, сликовнице, лопте и све што су имали и помогли да се сакупи 230.000 динара за помоћ Баричу.\n\nВише на нашем ФБ профилу на линку испод:\nhttps://www.facebook.com/share/v/1CuWrpUbQh/",
-  "images": [],
+  "images": [
+    {
+      "src": "/uploads/2026/12/vasar-za-baric-my3a1afb-1.jpg",
+      "card": "/uploads/2026/12/vasar-za-baric-my3a1afb-1-720.jpg",
+      "width": 1280,
+      "height": 853
+    },
+    {
+      "src": "/uploads/2026/12/vasar-za-baric-my3a1afb-2.jpg",
+      "card": "/uploads/2026/12/vasar-za-baric-my3a1afb-2-720.jpg",
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "src": "/uploads/2026/12/vasar-za-baric-my3a1afb-3.jpg",
+      "card": "/uploads/2026/12/vasar-za-baric-my3a1afb-3-720.jpg",
+      "width": 1600,
+      "height": 1200
+    }
+  ],
   "documents": [],
   "author": "skola"
 }
