@@ -5,7 +5,14 @@
   "categorySlug": "vesti",
   "category": "Вести",
   "body": "На линку еВежбаонице можете наћи примере свих тестова за наредни ЗИ2027. \nНа датом сајту можете да проверите ваше знање урадите неки од тестова по вашем избору и спремите се за малу матуру\n\nhttps://evezbaonica.zvkov.gov.rs",
-  "images": [],
+  "images": [
+    {
+      "src": "/uploads/2026/12/zavrsni-ispit-zadatci-my7hf2cp-1.jpg",
+      "card": "/uploads/2026/12/zavrsni-ispit-zadatci-my7hf2cp-1-720.jpg",
+      "width": 346,
+      "height": 287
+    }
+  ],
   "documents": [],
   "author": "skola"
 }
